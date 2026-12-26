@@ -34,9 +34,11 @@ img{display:block;max-width:100%;margin:8px 0;border-radius:8px}
 <input id="link" type="url" placeholder="Video linki" aria-label="Video linki">
 <textarea id="metin" rows="7" placeholder="Açıklamayı buraya yapıştır" aria-label="Tarif metni"></textarea>
 <label>Ekran görüntüsü (isteğe bağlı)<input id="foto" type="file" accept="image/*"></label>
+<button id="yz">Yapay zekâ ile doldur</button>
 <button id="kaydet">Tarifi kaydet</button>
 <div id="uyari" role="status"></div>
 </details>
+<details><summary>Ayarlar</summary><input id="anahtar" type="password" placeholder="Gemini API anahtarı" aria-label="Gemini API anahtarı"><input id="model" aria-label="Model adı"></details>
 <input id="ara" type="search" placeholder="Ara: bulgur, tatlı…" aria-label="Tariflerde ara">
 <div id="liste"></div>
 </main>
@@ -75,6 +77,29 @@ $('uyari').textContent=yaz()?'Tarif kaydedildi.':'Bu tarayıcı kaydedemedi; say
 $('ara').oninput=ciz;ciz();
 const p=new URLSearchParams(location.search),s=['url','text','title'].map(k=>p.get(k)).filter(Boolean).join('\n');
 if(s){const m=s.match(/https?:\/\/\S+/);$('ekle').open=true;$('link').value=m?m[0]:'';$('metin').value=(m?s.split(m[0]).join(''):s).trim();history.replaceState(null,'',location.pathname)}
+
+const oku=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+$('anahtar').value=oku('anahtar');$('model').value=oku('model')||'gemini-3.8-flash';
+['anahtar','model'].forEach(i=>$(i).oninput=()=>{try{localStorage.setItem(i,$(i).value.trim())}catch(e){}});
+$('yz').onclick=async()=>{
+const u=$('uyari'),key=$('anahtar').value.trim(),metin=$('metin').value.trim(),f=$('foto').files[0];
+const yt=$('link').value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/))([\w-]{11})/);
+if(!key){u.textContent='Önce Ayarlar bölümüne API anahtarını gir.';return}
+if(!yt&&!metin&&!f){u.textContent='Açıklama, ekran görüntüsü veya YouTube linki ekle.';return}
+$('yz').disabled=true;u.textContent='Yapay zekâ çalışıyor, bekle…';
+try{
+const parts=[{text:'Verilen kaynaklardan yemek tarifini Türkçe çıkar. Yalnızca kaynakta olanı yaz, miktar veya adım uydurma. Eksik bölümü "belirtilmemiş" diye yaz. JSON döndür: {"ad":"","tur":"Yemek, Meze ve salata, Çorba, Hamur işi, Tatlı veya İçecek","metin":"Malzemeler ve Yapılışı, düz metin"}\n\nAçıklama:\n'+metin}];
+if(f)parts.push({inlineData:{mimeType:'image/jpeg',data:(await kucult(f)).split(',')[1]}});
+if(yt)parts.push({fileData:{fileUri:'https://www.youtube.com/watch?v='+yt[1]}});
+const c=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent($('model').value.trim())+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}})});
+const j=await c.json();
+if(!c.ok)throw Error(c.status+' '+j.error.message);
+const r=JSON.parse(j.candidates[0].content.parts.map(x=>x.text||'').join(''));
+if(!$('ad').value.trim())$('ad').value=r.ad;
+$('tur').value=r.tur;if(!$('tur').value)$('tur').value='Yemek';
+$('metin').value=r.metin;u.textContent='Kontrol et, sonra "Tarifi kaydet"e dokun.';
+}catch(e){u.textContent='Olmadı: '+e.message}
+$('yz').disabled=false};
 </script>
 </body>
 </html>
