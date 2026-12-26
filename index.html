@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Tarif Defteri</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="simge-192.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1177,5 +1179,92 @@
     loadRecipes();
     render();
   </script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i);
+const oku=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const yaz=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){showToast('Kaydedilemedi: yer dolu olabilir')}};
+const ytId=s=>((s||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/))([\w-]{11})/)||[])[1];
+const satir=x=>(Array.isArray(x)?x:String(x||'').split('\n')).map(s=>String(s).trim()).filter(Boolean);
+const TUR={'Meze ve salata':'Meze & Salata','Hamur işi':'Hamur İşi'};
+CATEGORIES.push({id:'İçecek',label:'İçecek',emoji:'🥤'});
+$('inputCategory').add(new Option('İçecek','İçecek'));
+
+// Önceki sürümde kaydedilen tarifleri bir kez aktar
+if(!oku('aktarildi')){try{
+const eski=JSON.parse(oku('tarifler')||'[]');
+recipes.unshift(...eski.map((r,i)=>({id:'e'+Date.now()+i,title:r.ad,category:TUR[r.tur]||r.tur,time:parseInt(r.sure)||null,rating:null,emoji:'🍲',imageUrl:r.foto||(ytId(r.link)?'https://i.ytimg.com/vi/'+ytId(r.link)+'/hqdefault.jpg':''),link:r.link||'',favorite:!!r.fav,bookmarked:false,featured:false,ingredients:satir(r.malzeme),instructions:satir(r.yapilis||r.metin)})));
+saveRecipes();yaz('aktarildi','1')}catch(e){console.warn(e)}}
+
+// Forma yeni alanlar
+const stil='w-full bg-surface border border-border rounded-xl px-3.5 py-2.5 text-sm text-white outline-none';
+$('recipeForm').insertAdjacentHTML('afterbegin',`<button type="button" id="yapistir" class="w-full py-3 rounded-xl bg-accent text-white font-semibold text-sm">Yapıştır ve doldur</button>
+<input id="link" type="url" placeholder="Video linki" class="${stil}">
+<textarea id="kaynak" rows="3" placeholder="Kopyaladığın açıklama" class="${stil}"></textarea>
+<label class="block text-xs text-muted">Ekran görüntüsü<input id="foto" type="file" accept="image/*" class="${stil}"></label>
+<p id="durum" role="status" class="text-xs text-accent"></p>
+<button type="button" id="yz" class="w-full py-2.5 rounded-xl border border-accent text-accent text-sm">Yapay zekâ ile doldur</button>`);
+$('foto').onchange=async()=>{const f=$('foto').files[0];if(!f)return;
+try{const g=new Image();g.src=URL.createObjectURL(f);await g.decode();
+const o=Math.min(1,700/Math.max(g.width,g.height)),c=document.createElement('canvas');c.width=g.width*o;c.height=g.height*o;
+c.getContext('2d').drawImage(g,0,0,c.width,c.height);$('inputImage').value=c.toDataURL('image/jpeg',.7);$('durum').textContent='Resim eklendi.'}
+catch(e){$('durum').textContent='Bu resim açılamadı.'}};
+
+$('yz').onclick=async()=>{
+const u=$('durum'),key=oku('anahtar'),metin=$('kaynak').value.trim(),yt=ytId($('link').value),img=$('inputImage').value;
+if(!key){u.textContent='Önce Ayarlar bölümüne API anahtarını gir.';return}
+if(!metin&&!yt&&!img.startsWith('data:')){u.textContent='Açıklama, resim veya YouTube linki ekle.';return}
+const input=[{type:'text',text:'Kaynaklardan yemek tarifini Türkçe çıkar. Miktar veya adım uydurma. JSON döndür: {"ad":"","tur":"Yemek, Tatlı, Meze & Salata, Çorba, Hamur İşi veya İçecek","malzemeler":[],"yapilis":[],"sure":dakika sayısı veya null}\n\nAçıklama:\n'+metin}];
+if(img.startsWith('data:'))input.push({type:'image',mime_type:'image/jpeg',data:img.split(',')[1]});
+if(yt)input.push({type:'video',uri:'https://www.youtube.com/watch?v='+yt});
+const ilk=oku('model')||'gemini-3.8-flash';let hata;$('yz').disabled=true;
+for(const m of new Set([ilk,'gemini-3.8-flash','gemini-3.5-flash-lite'])){
+u.textContent=m+' çalışıyor, bekle…';
+const dur=new AbortController(),z=setTimeout(()=>dur.abort(),90000);
+try{
+const c=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',signal:dur.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({model:m,input})});
+const t=await c.text();
+if(!c.ok){hata=c.status+' '+t.slice(0,200);if([404,429,500,503,504].includes(c.status))continue;break}
+const s=(JSON.parse(t).steps||[]).filter(x=>x.type==='model_output').flatMap(x=>x.content||[]).map(x=>x.text||'').join('');
+const r=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1));
+if(r.ad&&!$('inputTitle').value)$('inputTitle').value=r.ad;
+$('inputCategory').value=r.tur;if(!$('inputCategory').value)$('inputCategory').value='Yemek';
+$('inputIngredients').value=satir(r.malzemeler).join('\n');$('inputInstructions').value=satir(r.yapilis).join('\n');
+$('inputTime').value=parseInt(r.sure)||'';
+u.textContent=(m===ilk?'':'Uyarı: '+ilk+' yanıt vermedi, '+m+' kullanıldı. ')+'Kontrol edip kaydet.';hata='';break}
+catch(e){hata=e.name==='AbortError'?'Cevap gelmedi.':e.message}
+finally{clearTimeout(z)}}
+if(hata)u.textContent='Olmadı: '+hata;$('yz').disabled=false};
+
+$('yapistir').onclick=async()=>{let s='';try{s=(await navigator.clipboard.readText()).trim()}catch(e){}
+if(!s){$('durum').textContent='Panodan okunamadı, elle yapıştır.';return}
+$(/^https?:\/\/\S+$/.test(s)?'link':'kaynak').value=s;$('yz').click()};
+
+// Form açılışı, kaydetme ve detay
+const formAc=openFormModal;
+openFormModal=(r=null)=>{formAc(r);$('link').value=r?.link||'';$('kaynak').value='';$('foto').value='';$('durum').textContent=''};
+$('recipeForm').addEventListener('submit',()=>{
+const id=$('editRecipeId').value,r=id?recipes.find(x=>x.id===id):recipes[0];if(!r)return;
+r.link=$('link').value.trim();const y=ytId(r.link);
+if(!r.imageUrl&&y)r.imageUrl='https://i.ytimg.com/vi/'+y+'/hqdefault.jpg';
+saveRecipes();render()});
+$('detailEditBtn').parentElement.insertAdjacentHTML('afterbegin','<a id="video" target="_blank" rel="noopener" class="flex-1 py-2.5 rounded-xl bg-accent text-white text-sm text-center">Videoyu aç</a>');
+const detay=openDetailModal;
+openDetailModal=id=>{detay(id);const l=recipes.find(x=>x.id===id)?.link||'';$('video').href=l;$('video').hidden=!/^https?:\/\//i.test(l)};
+
+// Ayarlar
+const boyut=()=>document.documentElement.style.fontSize=oku('boyut')||'16px';
+const ciz=render;
+render=()=>{ciz();if(activeTab!=='ayarlar')return;
+$('viewContainer').insertAdjacentHTML('beforeend',`<div class="bg-surface border border-border rounded-2xl p-4 space-y-3"><h3 class="text-sm font-semibold">Yapay zekâ</h3>
+<input id="anahtar" type="password" placeholder="Gemini API anahtarı" class="${stil}"><input id="model" aria-label="Model adı" class="${stil}">
+<h3 class="text-sm font-semibold">Yazı boyutu</h3><select id="boyut" class="${stil}"><option value="16px">Normal</option><option value="18px">Büyük</option><option value="20px">Çok büyük</option></select></div>`);
+for(const [k,v] of [['anahtar',''],['model','gemini-3.8-flash'],['boyut','16px']]){$(k).value=oku(k)||v;$(k).oninput=()=>{yaz(k,$(k).value.trim());boyut()}}};
+boyut();render();
+
+const p=new URLSearchParams(location.search),s=['url','text','title'].map(k=>p.get(k)).filter(Boolean).join('\n');
+if(s){const m=s.match(/https?:\/\/\S+/);openFormModal();$('link').value=m?m[0]:'';$('kaynak').value=(m?s.split(m[0]).join(''):s).trim();history.replaceState(null,'',location.pathname)}
+})();
+</script>
 </body>
 </html>
