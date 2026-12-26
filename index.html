@@ -1,201 +1,1181 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tarif Defteri</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="simge-192.png">
-<meta name="theme-color" content="#9e2f22">
-<meta name="claude:search" content="Video tariflerinin linkini ve açıklamasını kaydedip arayarak bulmaya yarayan Türkçe tarif defteri. Sade, telefona uygun.">
-<style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f7f2;--kart:#fff;--yazi:#1d2b22;--vurgu:#9e2f22;--cizgi:#c5d3c6;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131c16;--kart:#1c2921;--yazi:#e8f0e9;--vurgu:#ff8b75;--cizgi:#3a4d3f;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#131c16;--kart:#1c2921;--yazi:#e8f0e9;--vurgu:#ff8b75;--cizgi:#3a4d3f;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--yazi);font:17px/1.55 system-ui,sans-serif}
-main{max-width:620px;margin:auto;padding:16px}
-h1{font:700 2rem Georgia,serif;color:var(--vurgu);margin:4px 0 12px}
-input,textarea,select,button{font:inherit;color:inherit;width:100%;padding:11px;margin:4px 0;border:1px solid var(--cizgi);border-radius:8px;background:var(--kart)}
-button{background:var(--vurgu);border-color:var(--vurgu);color:var(--bg);font-weight:600}
-details{border-bottom:1px solid var(--cizgi);padding:10px 0}
-summary{font-weight:600;cursor:pointer}
-p{white-space:pre-wrap;overflow-wrap:anywhere}
-a{color:var(--vurgu)}
-img{display:block;max-width:100%;margin:8px 0;border-radius:8px}
-nav{position:fixed;top:0;bottom:0;left:0;width:240px;padding:calc(16px + env(safe-area-inset-top,0px)) 12px;background:var(--kart);border-right:1px solid var(--cizgi);transform:translateX(-100%);transition:transform .2s;z-index:2}
-nav.acik{transform:none}
-#ac{width:auto}
-section[hidden]{display:none}
-h3{margin:12px 0 0}
-.oneri{width:auto;margin:4px 6px 4px 0;background:var(--kart);color:var(--yazi);border-color:var(--cizgi)}
-:root[data-renk=yesil]{--vurgu:#1f6b45}
-:root[data-renk=yesil][data-koyu]{--vurgu:#7fd6a5}
-:root[data-renk=mavi]{--vurgu:#1d5a99}
-:root[data-renk=mavi][data-koyu]{--vurgu:#8cc4ff}
-:root[data-renk=mor]{--vurgu:#6b3d99}
-:root[data-renk=mor][data-koyu]{--vurgu:#cba6ff}
-main{padding-bottom:150px}
-header{text-align:center;position:relative}header h1{margin:0}header small{opacity:.7}
-#ac{position:absolute;left:0;top:4px;background:var(--kart);color:var(--yazi);border-color:var(--cizgi)}
-#ara{border-radius:14px;margin-top:14px}
-#cipler{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
-#cipler button{width:auto;white-space:nowrap;border-radius:99px;padding:6px 14px;background:var(--kart);color:var(--yazi);border-color:var(--cizgi)}
-#cipler button[aria-pressed=true]{background:var(--vurgu);color:var(--bg)}
-.tarif{display:flex;gap:12px;align-items:center;text-align:left;padding:10px;border-radius:14px;background:var(--kart);color:var(--yazi);border-color:var(--cizgi)}
-.tarif .resim{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;margin:0;display:grid;place-items:center;font-size:2rem}
-.tarif small{display:block;font-weight:400;color:var(--vurgu)}
-.tarif.buyuk{display:block;padding:0;overflow:hidden}
-.tarif.buyuk .resim{width:100%;height:190px;border-radius:0}
-.tarif.buyuk span:last-child{display:block;padding:10px 14px}
-#alt{position:fixed;top:auto;width:auto;transform:none;border-right:0;z-index:1;left:0;right:0;bottom:0;display:flex;background:var(--kart);border-top:1px solid var(--cizgi);padding:2px 6px env(safe-area-inset-bottom,0px)}
-#alt button{background:none;border:0;color:var(--yazi);font-size:.8rem;font-weight:400}
-#alt .arti{position:absolute;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:var(--vurgu);color:var(--bg);font-size:1.9rem;padding:0}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tarif Defteri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#121712',
+            surface: '#1c221c',
+            surfaceHover: '#232b23',
+            border: '#2a332a',
+            accent: '#e07a5f',
+            accentDark: '#c9654b',
+            sage: '#3a5a40',
+            gold: '#f2cc8f',
+            muted: '#9ca39c',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #121712;
+      color: #f4f5f4;
+      font-family: 'Inter', system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    /* Hide scrollbars cleanly for horizontal pill rows */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Subtle card fade animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.25s ease-out forwards;
+    }
+    /* Drawer backdrop transition */
+    .drawer-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-panel {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+  </style>
 </head>
-<body>
-<nav id="menu"><button data-s="liste-s">Tariflerim ve arama</button><button data-s="ekle">Yeni tarif ekle</button><button data-s="ayar">Ayarlar</button></nav>
-<main>
-<header><button id="ac" aria-label="Menüyü aç veya kapat">☰</button><h1>Tarif Defteri</h1><small>Lezzetli tariflerini biriktir</small></header>
-<section id="liste-s"><input id="ara" type="search" placeholder="Ara: bulgur, tatlı…" aria-label="Tariflerde ara" autocomplete="off"><div id="oneriler"></div><div id="cipler"></div><div id="liste"></div></section>
-<section id="ekle" hidden>
-<button id="yapistir">Yapıştır ve doldur</button>
-<input id="link" type="url" placeholder="Video linki" aria-label="Video linki">
-<textarea id="metin" rows="4" placeholder="Kopyaladığın açıklama" aria-label="Kopyalanan açıklama"></textarea>
-<label>Ekran görüntüsü (isteğe bağlı)<input id="foto" type="file" accept="image/*"></label>
-<div id="uyari" role="status"></div>
-<button id="yz">Yapay zekâ ile doldur</button>
-<input id="ad" placeholder="Yemeğin adı" aria-label="Yemeğin adı">
-<select id="tur" aria-label="Kategori"><option>Yemek</option><option>Meze ve salata</option><option>Çorba</option><option>Hamur işi</option><option>Tatlı</option><option>İçecek</option></select>
-<input id="sure" placeholder="Süre (örn. 30 dk)" aria-label="Süre">
-<textarea id="malzeme" rows="6" placeholder="Malzemeler" aria-label="Malzemeler"></textarea>
-<textarea id="yapilis" rows="6" placeholder="Yapılışı" aria-label="Yapılışı"></textarea>
-<button id="kaydet">Tarifi kaydet</button>
-</section>
-<section id="detay" hidden></section>
-<section id="ayar" hidden><input id="anahtar" type="password" placeholder="Gemini API anahtarı" aria-label="Gemini API anahtarı"><input id="model" aria-label="Model adı">
-<h3>Görünüm</h3>
-<label>Tema<select id="tema"><option value="">Telefonla aynı</option><option value="light">Açık</option><option value="dark">Koyu</option></select></label>
-<label>Renk<select id="renk"><option value="">Kırmızı</option><option value="yesil">Yeşil</option><option value="mavi">Mavi</option><option value="mor">Mor</option></select></label>
-<label>Yazı boyutu<select id="boyut"><option value="17px">Normal</option><option value="20px">Büyük</option><option value="23px">Çok büyük</option></select></label></section>
-</main>
-<nav id="alt"><button data-s="liste-s">📕<br>Tarifler</button><button data-s="liste-s" data-fav="1">♡<br>Favoriler</button><button data-s="ayar">⚙️<br>Ayarlar</button><button class="arti" data-s="ekle" aria-label="Tarif ekle">+</button></nav>
-<script>
-const oku=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
-const $=i=>document.getElementById(i),K='tarifler';
-let t=[{ad:'Yoğurmadan çiğ köfte',tur:'Meze ve salata',link:'https://www.facebook.com/reel/2179222242947522',metin:'1,5 su bardağı köftelik bulguru sıcak suyla ıslatın.\n1 doğranmış soğan, 2 diş sarımsak, 1 domates, 1 yemek kaşığı salça, tuz, karabiber, pul biber, kimyon ve isot ekleyip robottan geçirin.\n1 fincan kadar zeytinyağı ve damak zevkinize göre nar ekşisi ekleyip tekrar karıştırın.'}];
-try{const s=localStorage.getItem(K);if(s)t=JSON.parse(s)}catch(e){}
-const yaz=()=>{try{localStorage.setItem(K,JSON.stringify(t));return true}catch(e){return false}};
-const kucuk=s=>s.toLocaleLowerCase('tr');
-function el(n,m){const e=document.createElement(n);if(m)e.textContent=m;return e}
-let kat='',favSadece=false;
-const SIM={'Yemek':'🍲','Meze ve salata':'🥗','Çorba':'🥣','Hamur işi':'🥐','Tatlı':'🍰','İçecek':'🥤'};
-function resim(r){
-const y=(r.link||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/))([\w-]{11})/);
-if(!r.foto&&!y){const s=el('span',SIM[r.tur]||'🍽️');s.className='resim';return s}
-const g=el('img');g.className='resim';g.src=r.foto||'https://i.ytimg.com/vi/'+y[1]+'/hqdefault.jpg';g.alt='';return g}
-const altyazi=r=>r.tur+(r.sure?'  ⏱ '+r.sure:'')+(r.fav?'  ♥':'');
-function ac(r){
-const D=$('detay');D.textContent='';
-const geri=el('button','‹ Geri');geri.onclick=()=>goster('liste-s');
-const p=resim(r);p.style.fontSize='4rem';
-D.append(geri,p,el('h3',r.ad),el('p',altyazi(r)));
-for(const [bas,ic] of [['Malzemeler',r.malzeme],['Yapılışı',r.yapilis]])if(ic)D.append(el('h3',bas),el('p',ic));
-if(r.metin)D.append(el('p',r.metin));
-if(/^https?:\/\//i.test(r.link)){const a=el('a','Videoyu aç');a.href=r.link;a.target='_blank';a.rel='noopener';D.append(a)}
-const f=el('button',r.fav?'♥ Favorilerden çıkar':'♡ Favorilere ekle');
-f.onclick=()=>{r.fav=!r.fav;yaz();ciz();ac(r)};
-const s=el('button','Tarifi sil');let emin=false;
-s.onclick=()=>{if(!emin){emin=true;s.textContent='Silmek için tekrar dokun';return}t.splice(t.indexOf(r),1);yaz();ciz();goster('liste-s')};
-D.append(f,s);goster('detay');scrollTo(0,0)}
-function ciz(){
-const q=kucuk($('ara').value.trim()),L=$('liste'),C=$('cipler');L.textContent='';C.textContent='';
-['',...Object.keys(SIM)].forEach(k=>{const b=el('button',k?SIM[k]+' '+k:'Hepsi');b.setAttribute('aria-pressed',k===kat);b.onclick=()=>{kat=k;ciz()};C.append(b)});
-t.filter(r=>(!kat||r.tur===kat)&&(!favSadece||r.fav)&&kucuk([r.ad,r.tur,r.malzeme,r.yapilis,r.metin].join(' ')).includes(q)).forEach((r,i)=>{
-const k=el('button');k.className='tarif'+(i?'':' buyuk');
-const y=el('span');y.append(el('strong',r.ad),el('small',altyazi(r)));
-k.append(resim(r),y);k.onclick=()=>ac(r);L.append(k)});
-if(!L.childElementCount)L.append(el('p',favSadece?'Henüz favori yok. Bir tarifi açıp ♡ ile ekle.':'Tarif bulunamadı. + ile yeni tarif ekle.'))}
-async function kucult(f){
-const g=new Image();g.src=URL.createObjectURL(f);await g.decode();
-const o=Math.min(1,700/Math.max(g.width,g.height)),c=document.createElement('canvas');
-c.width=g.width*o;c.height=g.height*o;c.getContext('2d').drawImage(g,0,0,c.width,c.height);
-URL.revokeObjectURL(g.src);return c.toDataURL('image/jpeg',.7)}
-$('kaydet').onclick=async()=>{
-const ad=$('ad').value.trim();
-if(!ad){$('uyari').textContent='Önce tarifin adını yaz.';return}
-let foto='';const f=$('foto').files[0];
-if(f){try{foto=await kucult(f)}catch(e){$('uyari').textContent='Bu resim açılamadı. Başka bir görüntü seç.';return}}
-const malzeme=$('malzeme').value.trim(),yapilis=$('yapilis').value.trim();
-t.unshift({ad,foto,sure:$('sure').value.trim(),tur:$('tur').value,link:$('link').value.trim(),malzeme,yapilis,metin:malzeme||yapilis?'':$('metin').value.trim()});
-$('uyari').textContent=yaz()?'Tarif kaydedildi.':'Bu tarayıcı kaydedemedi; sayfayı kapatınca silinir.';
-['ad','link','metin','foto','malzeme','yapilis','sure'].forEach(i=>$(i).value='');ciz();
-if(yaz()){$('uyari').textContent='';goster('liste-s')}};
-function oner(){
-const q=kucuk($('ara').value.trim()),O=$('oneriler');O.textContent='';
-if(q.length<2)return;
-const s=new Set();
-t.forEach(r=>{if(kucuk(r.ad).includes(q))s.add(r.ad);
-[r.malzeme,r.metin,r.ad].join(' ').split(/[^\p{L}]+/u).forEach(w=>{if(w.length>2&&kucuk(w).startsWith(q))s.add(kucuk(w))})});
-[...s].filter(x=>kucuk(x)!==q).slice(0,6).forEach(x=>{const b=el('button',x);b.className='oneri';b.onclick=()=>{$('ara').value=x;oner();ciz()};O.append(b)})}
-function goster(id){['liste-s','ekle','ayar','detay'].forEach(i=>$(i).hidden=i!==id);$('menu').classList.remove('acik')}
-$('ac').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('acik')};
-document.addEventListener('click',e=>{if(!$('menu').contains(e.target))$('menu').classList.remove('acik')});
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{favSadece=!!b.dataset.fav;ciz();goster(b.dataset.s)});
-$('yapistir').onclick=async()=>{
-let s='';try{s=(await navigator.clipboard.readText()).trim()}catch(e){}
-if(!s){$('uyari').textContent='Panodan okunamadı. Metni kutuya elle yapıştır.';return}
-if(/^https?:\/\/\S+$/.test(s)){$('link').value=s}else{$('metin').value=s}
-$('yz').click()};
-$('ara').oninput=()=>{oner();ciz()};ciz();
-const karanlik=matchMedia('(prefers-color-scheme: dark)');
-function gorunum(){
-const r=document.documentElement,m=$('tema').value;
-if(m)r.dataset.theme=m;else delete r.dataset.theme;
-r.dataset.renk=$('renk').value;
-r.toggleAttribute('data-koyu',m?m==='dark':karanlik.matches);
-document.body.style.fontSize=$('boyut').value}
-['tema','renk','boyut'].forEach(i=>{const v=oku(i);if(v)$(i).value=v;$(i).onchange=()=>{try{localStorage.setItem(i,$(i).value)}catch(e){}gorunum()}});
-karanlik.onchange=gorunum;gorunum();
-const p=new URLSearchParams(location.search),s=['url','text','title'].map(k=>p.get(k)).filter(Boolean).join('\n');
-if(s){const m=s.match(/https?:\/\/\S+/);goster('ekle');$('link').value=m?m[0]:'';$('metin').value=(m?s.split(m[0]).join(''):s).trim();history.replaceState(null,'',location.pathname)}
+<body class="min-h-screen bg-bg text-white flex justify-center">
 
-$('anahtar').value=oku('anahtar');$('model').value=oku('model')||'gemini-3.8-flash';
-['anahtar','model'].forEach(i=>$(i).oninput=()=>{try{localStorage.setItem(i,$(i).value.trim())}catch(e){}});
-$('yz').onclick=async()=>{
-let sayac;
-const u=$('uyari'),key=$('anahtar').value.trim(),metin=$('metin').value.trim(),f=$('foto').files[0];
-const yt=$('link').value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/))([\w-]{11})/);
-if(!key){u.textContent='Önce menüdeki Ayarlar bölümüne API anahtarını gir.';return}
-if(!yt&&!metin&&!f){u.textContent='Açıklama, ekran görüntüsü veya YouTube linki ekle.';return}
-$('yz').disabled=true;u.textContent='Yapay zekâ çalışıyor, bekle…';
-try{
-const input=[{type:'text',text:'Verilen kaynaklardan yemek tarifini Türkçe çıkar. Yalnızca kaynakta olanı yaz, miktar veya adım uydurma. Eksik bölümü "belirtilmemiş" diye yaz. JSON döndür: {"ad":"","tur":"Yemek, Meze ve salata, Çorba, Hamur işi, Tatlı veya İçecek","malzemeler":"her satırda bir malzeme","yapilis":"numaralı adımlar","sure":"kaynakta yazıyorsa örn. 30 dk, yoksa boş"}\n\nAçıklama:\n'+metin}];
-if(f)input.push({type:'image',mime_type:'image/jpeg',data:(await kucult(f)).split(',')[1]});
-if(yt)input.push({type:'video',uri:'https://www.youtube.com/watch?v='+yt[1]});
-const ilk=$('model').value.trim()||'gemini-3.8-flash';
-const modeller=[...new Set([ilk,'gemini-3.8-flash','gemini-3.5-flash-lite'])];
-let ham='',kullanilan='',hata;
-for(const m of modeller){
-const dur=new AbortController(),bas=Date.now();
-sayac=setInterval(()=>{const n=Math.round((Date.now()-bas)/1000);u.textContent=(m===ilk?'':'Yedek model deneniyor: ')+m+' çalışıyor… '+n+' sn';if(n>=90)dur.abort()},1000);
-try{
-const c=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',signal:dur.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({model:m,input})});
-const t=await c.text();
-if(c.ok){ham=t;kullanilan=m;break}
-hata=Error(c.status+' '+t.slice(0,300));
-if(![404,429,500,503,504].includes(c.status))break;
-}catch(e){hata=e}finally{clearInterval(sayac)}
-}
-if(!kullanilan)throw hata;
-const cevap=(JSON.parse(ham).steps||[]).filter(x=>x.type==='model_output').flatMap(x=>x.content||[]).map(x=>x.text||'').join('');
-const r=JSON.parse(cevap.slice(cevap.indexOf('{'),cevap.lastIndexOf('}')+1));
-if(!$('ad').value.trim())$('ad').value=r.ad;
-$('tur').value=r.tur;if(!$('tur').value)$('tur').value='Yemek';
-const duz=x=>Array.isArray(x)?x.join('\n'):x||'';$('malzeme').value=duz(r.malzemeler);$('yapilis').value=duz(r.yapilis);$('sure').value=r.sure||'';u.textContent=(kullanilan===ilk?'':'Uyarı: '+ilk+' yanıt veremedi, '+kullanilan+' kullanıldı. ')+'Kontrol et, sonra "Tarifi kaydet"e dokun.';
-}catch(e){u.textContent=e.name==='AbortError'?'Olmadı: 90 saniyede cevap gelmedi.':'Olmadı: '+e.message}
-clearInterval(sayac);
-$('yz').disabled=false};
-</script>
+  <!-- Mobile-first centered app shell -->
+  <div id="app" class="w-full max-w-md min-h-screen bg-bg relative flex flex-col pb-24 shadow-2xl">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-bg/90 backdrop-blur-md px-4 pt-4 pb-3">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Left Menu Button -->
+        <button id="menuBtn" aria-label="Menü" class="relative w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center hover:bg-surfaceHover active:scale-95 transition">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-accent border-2 border-bg"></span>
+        </button>
+
+        <!-- Center Title & Subtitle -->
+        <div class="flex flex-col items-center text-center">
+          <div class="flex items-center gap-2">
+            <!-- Small Terracotta Notebook Icon -->
+            <span class="w-6 h-6 rounded-md bg-accent/15 border border-accent/40 flex items-center justify-center text-accent">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H6zm2 4h8v2H8V6zm0 4h8v2H8v-2zm0 4h5v2H8v-2z"/>
+              </svg>
+            </span>
+            <h1 class="font-serif text-2xl font-bold text-accent tracking-tight leading-none">Tarif Defteri</h1>
+          </div>
+          <p class="text-[11px] text-muted mt-1 tracking-wide">Lezzetli anıları ve tariflerini biriktir</p>
+        </div>
+
+        <!-- Right Add/Profile Button -->
+        <button id="headerAddBtn" aria-label="Hızlı Ekle" class="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center hover:bg-surfaceHover active:scale-95 transition">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main id="mainContent" class="flex-1 px-4 space-y-4">
+
+      <!-- Search Bar (shown on Tarifler / Favoriler / Keşfet) -->
+      <div id="searchSection" class="space-y-3">
+        <div class="relative flex items-center">
+          <svg class="w-4 h-4 text-muted absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Ara: bulgur, tatlı, çorba..."
+            class="w-full bg-surface border border-accent/40 focus:border-accent rounded-2xl pl-10 pr-11 py-3 text-sm text-white placeholder-muted outline-none transition shadow-inner"
+          />
+          <button id="clearSearchBtn" aria-label="Filtre" class="absolute right-2.5 w-8 h-8 rounded-xl flex items-center justify-center text-muted hover:text-white hover:bg-surfaceHover transition">
+            <svg id="filterIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L15 12.414V19a1 1 0 01-.553.894l-4 2A1 1 0 019 21v-8.586L3.293 6.707A1 1 0 013 6V4z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Pills populated by JS -->
+        </div>
+      </div>
+
+      <!-- Featured Hero Card Container -->
+      <div id="heroContainer"></div>
+
+      <!-- Recipe List / Active View Container -->
+      <div id="viewContainer" class="space-y-3"></div>
+
+    </main>
+
+    <!-- Floating Action Button (FAB) -->
+    <div id="fabContainer" class="fixed bottom-20 right-4 z-30 flex items-center gap-2 max-w-md pointer-events-none" style="right: max(1rem, calc(50% - 210px));">
+      <button id="fabAddBtn" class="pointer-events-auto flex items-center gap-2.5 bg-surface/95 backdrop-blur border border-accent/40 text-accent pl-4 pr-1.5 py-1.5 rounded-full shadow-lg hover:bg-surfaceHover active:scale-95 transition">
+        <span class="text-xs font-semibold tracking-wide">Tarif Ekle</span>
+        <span class="w-10 h-10 rounded-full bg-accent text-white flex items-center justify-center shadow-md">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </span>
+      </button>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-[#141914]/95 backdrop-blur-lg border-t border-border px-2 pb-2 pt-1.5">
+      <div class="grid grid-cols-5 gap-1">
+        <button data-tab="tarifler" class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-accent transition">
+          <span class="active-bar absolute -top-1.5 w-8 h-1 rounded-full bg-accent"></span>
+          <svg class="w-5 h-5 mb-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H6zm2 5h8v2H8V7zm0 4h8v2H8v-2z"/>
+          </svg>
+          <span class="text-[10px] font-medium">Tarifler</span>
+        </button>
+
+        <button data-tab="kategoriler" class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-muted hover:text-white transition">
+          <span class="active-bar hidden absolute -top-1.5 w-8 h-1 rounded-full bg-accent"></span>
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span class="text-[10px] font-medium">Kategoriler</span>
+        </button>
+
+        <button data-tab="kesfet" class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-muted hover:text-white transition">
+          <span class="active-bar hidden absolute -top-1.5 w-8 h-1 rounded-full bg-accent"></span>
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z" />
+          </svg>
+          <span class="text-[10px] font-medium">Keşfet</span>
+        </button>
+
+        <button data-tab="favoriler" class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-muted hover:text-white transition">
+          <span class="active-bar hidden absolute -top-1.5 w-8 h-1 rounded-full bg-accent"></span>
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+          <span class="text-[10px] font-medium">Favoriler</span>
+        </button>
+
+        <button data-tab="ayarlar" class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-muted hover:text-white transition">
+          <span class="active-bar hidden absolute -top-1.5 w-8 h-1 rounded-full bg-accent"></span>
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="text-[10px] font-medium">Ayarlar</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Slide-out Navigation Drawer -->
+    <div id="drawerBackdrop" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs hidden"></div>
+    <aside id="drawer" class="drawer-panel fixed top-0 left-0 z-50 h-full w-72 max-w-[82vw] bg-[#161b16] border-r border-border -translate-x-full flex flex-col justify-between p-5">
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-accent/15 border border-accent/40 flex items-center justify-center text-accent text-lg">📖</span>
+            <div>
+              <h2 class="font-serif text-lg font-bold text-accent leading-tight">Tarif Defteri</h2>
+              <p class="text-[11px] text-muted">Çevrimdışı Mutfak Arşivi</p>
+            </div>
+          </div>
+          <button id="closeDrawerBtn" class="w-8 h-8 rounded-lg bg-surface border border-border flex items-center justify-center text-muted hover:text-white">✕</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <button data-drawer-tab="tarifler" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-surface text-white text-sm font-medium hover:bg-surfaceHover transition">
+            <span>📚</span> Tüm Tarifler
+          </button>
+          <button data-drawer-tab="favoriler" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-muted text-sm font-medium hover:bg-surface hover:text-white transition">
+            <span>❤️</span> Favori Tariflerim
+          </button>
+          <button data-drawer-tab="kategoriler" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-muted text-sm font-medium hover:bg-surface hover:text-white transition">
+            <span>🗂️</span> Kategoriler
+          </button>
+          <button id="drawerAddBtn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-accent text-sm font-medium hover:bg-accent/10 transition">
+            <span>➕</span> Yeni Tarif Ekle
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-border text-xs text-muted space-y-1">
+        <p id="drawerStats">Toplam 7 tarif kayıtlı</p>
+        <p class="text-[10px]">Verileriniz yalnızca bu cihazda (localStorage) saklanır.</p>
+      </div>
+    </aside>
+
+    <!-- Recipe Detail Modal -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+      <div class="w-full max-w-md max-h-[90vh] bg-[#181e18] border border-border rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col animate-fade-up">
+        <div id="detailHeaderImage" class="relative h-48 w-full flex items-end p-5">
+          <div class="absolute inset-0 bg-gradient-to-t from-[#181e18] via-[#181e18]/40 to-transparent"></div>
+          <div class="absolute top-3 right-3 flex items-center gap-2 z-10">
+            <button id="detailFavBtn" class="w-9 h-9 rounded-full bg-black/50 backdrop-blur border border-white/15 flex items-center justify-center text-white hover:scale-105 transition"></button>
+            <button id="closeDetailBtn" class="w-9 h-9 rounded-full bg-black/50 backdrop-blur border border-white/15 flex items-center justify-center text-white hover:scale-105 transition">✕</button>
+          </div>
+          <div class="relative z-10 w-full">
+            <span id="detailBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium mb-1.5"></span>
+            <h2 id="detailTitle" class="text-xl font-bold text-white leading-snug"></h2>
+            <div class="flex items-center gap-3 text-xs text-white/80 mt-1">
+              <span id="detailTime"></span>
+              <span id="detailRating"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-5 flex-1">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-accent mb-2.5">Malzemeler</h3>
+            <ul id="detailIngredients" class="space-y-1.5 text-sm text-gray-200 list-disc list-inside"></ul>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-accent mb-2.5">Hazırlanışı</h3>
+            <div id="detailInstructions" class="space-y-2.5 text-sm text-gray-200 leading-relaxed"></div>
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-border flex items-center gap-2.5 bg-surface/60">
+          <button id="detailEditBtn" class="flex-1 py-2.5 rounded-xl bg-surface border border-border text-white text-sm font-medium hover:bg-surfaceHover transition">Düzenle</button>
+          <button id="detailDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-sm font-medium hover:bg-red-500/25 transition">Sil</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Recipe Modal -->
+    <div id="formModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+      <div class="w-full max-w-md max-h-[92vh] bg-[#181e18] border border-border rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col animate-fade-up">
+        <div class="px-5 py-4 border-b border-border flex items-center justify-between">
+          <h2 id="formModalTitle" class="font-serif text-xl font-bold text-accent">Yeni Tarif Ekle</h2>
+          <button id="closeFormBtn" class="w-8 h-8 rounded-full bg-surface border border-border flex items-center justify-center text-muted hover:text-white">✕</button>
+        </div>
+
+        <form id="recipeForm" class="p-5 overflow-y-auto space-y-4 flex-1">
+          <input type="hidden" id="editRecipeId" />
+
+          <div>
+            <label class="block text-xs text-muted mb-1.5">Tarif Adı *</label>
+            <input id="inputTitle" type="text" required placeholder="Örn: Mercimek Çorbası" class="w-full bg-surface border border-border focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-muted mb-1.5">Kategori *</label>
+              <select id="inputCategory" class="w-full bg-surface border border-border focus:border-accent rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                <option value="Yemek">Yemek</option>
+                <option value="Tatlı">Tatlı</option>
+                <option value="Meze & Salata">Meze & Salata</option>
+                <option value="Çorba">Çorba</option>
+                <option value="Hamur İşi">Hamur İşi</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-muted mb-1.5">Süre (dk)</label>
+              <input id="inputTime" type="number" min="1" placeholder="Örn: 30" class="w-full bg-surface border border-border focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-muted mb-1.5">Puan (1 - 5)</label>
+              <input id="inputRating" type="number" step="0.1" min="1" max="5" placeholder="Örn: 4.8" class="w-full bg-surface border border-border focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-muted mb-1.5">Emoji / Simge</label>
+              <input id="inputEmoji" type="text" maxlength="4" placeholder="🍲" class="w-full bg-surface border border-border focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-muted mb-1.5">Görsel URL (İsteğe bağlı)</label>
+            <input id="inputImage" type="url" placeholder="https://..." class="w-full bg-surface border border-border focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-muted mb-1.5">Malzemeler (Her satıra bir tane)</label>
+            <textarea id="inputIngredients" rows="4" placeholder="500 gr kıyma&#10;3 adet patates&#10;1 adet soğan" class="w-full bg-surface border border-border focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs text-muted mb-1.5">Hazırlanışı</label>
+            <textarea id="inputInstructions" rows="4" placeholder="Adım adım yapılışını yazın..." class="w-full bg-surface border border-border focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-accent hover:bg-accentDark text-white font-semibold text-sm shadow-lg transition active:scale-[0.98]">
+            Tarifi Kaydet
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Custom Confirm / Alert Modal (No native alert/confirm) -->
+    <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+      <div class="w-full max-w-xs bg-surface border border-border rounded-2xl p-5 space-y-4 text-center animate-fade-up">
+        <h3 id="confirmTitle" class="text-base font-semibold text-white">Emin misiniz?</h3>
+        <p id="confirmMessage" class="text-xs text-muted leading-relaxed"></p>
+        <div class="flex gap-2.5">
+          <button id="confirmCancelBtn" class="flex-1 py-2 rounded-xl bg-bg border border-border text-sm text-white hover:bg-surfaceHover transition">Vazgeç</button>
+          <button id="confirmOkBtn" class="flex-1 py-2 rounded-xl bg-red-500 text-sm text-white font-medium hover:bg-red-600 transition">Onayla</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-full bg-surface border border-accent/50 text-white text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  </div>
+
+  <script>
+    // Storage key for offline persistence
+    const STORAGE_KEY = 'tarif_defteri_recipes_v1';
+
+    // Default Turkish recipes pre-populated as requested
+    const DEFAULT_RECIPES = [
+      {
+        id: '1',
+        title: 'Fırında Patatesli Köfte',
+        category: 'Yemek',
+        time: 45,
+        rating: 4.8,
+        emoji: '🥘',
+        gradient: 'from-[#5c2c1d] via-[#3a1f16] to-[#1c221c]',
+        imageUrl: '',
+        favorite: true,
+        bookmarked: true,
+        featured: true,
+        ingredients: [
+          '500 gr orta yağlı kıyma',
+          '1 adet rendelenmiş soğan',
+          '1 adet yumurta',
+          '3 yemek kaşığı galeta unu',
+          '3 adet orta boy patates (elma dilim)',
+          '1 yemek kaşığı domates salçası',
+          '1,5 su bardağı sıcak su',
+          'Tuz, karabiber, kimyon, kekik'
+        ],
+        instructions: [
+          'Kıyma, rendelenmiş soğan, yumurta, galeta unu ve baharatları derin bir kapta iyice yoğurup yassı köfteler şekillendirin.',
+          'Fırın kabına köfteleri ve elma dilim doğranmış patatesleri bir köfte bir patates olacak şekilde dizin.',
+          'Salçayı sıcak suda açıp üzerine gezdirin, önceden ısıtılmış 190°C fırında yaklaşık 40-45 dakika pişirin.'
+        ]
+      },
+      {
+        id: '2',
+        title: 'Çokoprens Bisküvili Pasta',
+        category: 'Tatlı',
+        time: 20,
+        rating: 4.9,
+        emoji: '🍰',
+        gradient: 'from-[#4a2b3d] via-[#2d1c26] to-[#1c221c]',
+        imageUrl: '',
+        favorite: false,
+        bookmarked: false,
+        featured: false,
+        ingredients: [
+          '2 paket Çokoprens bisküvi',
+          '1 paket krem şanti',
+          '1 su bardağı soğuk süt',
+          '80 gr bitter çikolata',
+          '1 çay bardağı krema'
+        ],
+        instructions: [
+          'Krem şantiyi soğuk sütle koyulaşana kadar çırpın.',
+          'Çokoprens bisküvileri küçük parçalara kırıp krem şantiyle nazikçe karıştırın ve kalıba bastırın.',
+          'Isıtılmış kremada çikolatayı eritip ganaj hazırlayın ve pastanın üzerine dökerek buzdolabında dinlendirin.'
+        ]
+      },
+      {
+        id: '3',
+        title: 'Çöp Şiş',
+        category: 'Yemek',
+        time: 30,
+        rating: 4.7,
+        emoji: '🍢',
+        gradient: 'from-[#5a351e] via-[#311f14] to-[#1c221c]',
+        imageUrl: '',
+        favorite: false,
+        bookmarked: false,
+        featured: false,
+        ingredients: [
+          '500 gr kuşbaşı kuzu veya dana eti',
+          '2 yemek kaşığı zeytinyağı',
+          '1 tatlı kaşığı yoğurt',
+          'Çeri domates ve yeşil biber',
+          'Kekik, pul biber, tuz'
+        ],
+        instructions: [
+          'Etleri zeytinyağı, yoğurt ve baharatlarla karıştırıp en az 2 saat marine edin.',
+          'Çöp şişlere sırasıyla et, domates ve biber dizin.',
+          'Kızgın tavada veya ızgarada her yüzünü eşit şekilde pişirin.'
+        ]
+      },
+      {
+        id: '4',
+        title: 'Fırında Kıymalı Patlıcan Oturtma',
+        category: 'Yemek',
+        time: 50,
+        rating: null,
+        emoji: '🍆',
+        gradient: 'from-[#3e2b47] via-[#261b2c] to-[#1c221c]',
+        imageUrl: '',
+        favorite: false,
+        bookmarked: false,
+        featured: false,
+        ingredients: [
+          '4 adet kemer patlıcan',
+          '300 gr kıyma',
+          '1 adet soğan, 2 diş sarımsak',
+          '2 adet domates, 2 adet sivri biber',
+          '1 yemek kaşığı salça'
+        ],
+        instructions: [
+          'Alacalı soyulup halka doğranmış patlıcanları tuzlu suda bekletip hafifçe kızartın.',
+          'Kıymayı soğan ve sarımsakla kavurup domates, biber ve salçayı ekleyin.',
+          'Tepsiye patlıcanları ve kıymalı harcı kat kat yerleştirip 180°C fırında 25 dakika pişirin.'
+        ]
+      },
+      {
+        id: '5',
+        title: 'Fırında Köfteli Patates',
+        category: 'Yemek',
+        time: null,
+        rating: null,
+        emoji: '🥔',
+        gradient: 'from-[#4f3822] via-[#2b2016] to-[#1c221c]',
+        imageUrl: '',
+        favorite: false,
+        bookmarked: false,
+        featured: false,
+        ingredients: [
+          '400 gr dana kıyma',
+          '4 adet patates',
+          '1 adet soğan',
+          'Salçalı sos ve baharatlar'
+        ],
+        instructions: [
+          'Köfteleri hazırlayıp küçük toplar haline getirin, küp doğranmış patateslerle fırın tepsisine alın.',
+          'Salçalı sosu ekleyip üzeri kızarana kadar fırınlayın.'
+        ]
+      },
+      {
+        id: '6',
+        title: 'Sulu Misket Köfte Tarifi',
+        category: 'Yemek',
+        time: null,
+        rating: null,
+        emoji: '🍲',
+        gradient: 'from-[#5a2f22] via-[#311c16] to-[#1c221c]',
+        imageUrl: '',
+        favorite: false,
+        bookmarked: false,
+        featured: false,
+        ingredients: [
+          '300 gr kıyma',
+          '2 adet patates',
+          '1 adet havuç',
+          '1 yemek kaşığı salça',
+          'Un (köfteleri bulamak için)'
+        ],
+        instructions: [
+          'Köfteleri fındık büyüklüğünde yuvarlayıp hafifçe unlayın.',
+          'Tencerede salçayı kavurup suyunu ekleyin; havuç ve patatesler yumuşayınca köfteleri ilave edip pişirin.'
+        ]
+      },
+      {
+        id: '7',
+        title: 'Yoğurmadan Çiğ Köfte',
+        category: 'Meze & Salata',
+        time: 15,
+        rating: null,
+        emoji: '🥗',
+        gradient: 'from-[#28422d] via-[#1c2d1f] to-[#1c221c]',
+        imageUrl: '',
+        favorite: true,
+        bookmarked: false,
+        featured: false,
+        ingredients: [
+          '2 su bardağı esmer köftelik bulgur',
+          '1,5 su bardağı sıcak su',
+          '2 yemek kaşığı biber salçası',
+          '1 yemek kaşığı domates salçası',
+          '3 yemek kaşığı isot',
+          'Nar ekşisi, zeytinyağı, kimyon, sarımsak'
+        ],
+        instructions: [
+          'Bulguru sıcak suyla ıslatıp üzerini kapatarak 10 dakika şişmeye bırakın.',
+          'Salça, isot, sarımsak, nar ekşisi ve zeytinyağını ekleyip kaşık veya el blenderı ile macun kıvamına gelene kadar karıştırın.',
+          'Marul ve limon ile servis edin.'
+        ]
+      }
+    ];
+
+    // Category definitions for filter pills
+    const CATEGORIES = [
+      { id: 'Hepsi', label: 'Hepsi', emoji: '' },
+      { id: 'Yemek', label: 'Yemekler', emoji: '🍲' },
+      { id: 'Tatlı', label: 'Tatlılar', emoji: '🍰' },
+      { id: 'Meze & Salata', label: 'Meze & Salata', emoji: '🥗' },
+      { id: 'Çorba', label: 'Çorbalar', emoji: '🥣' },
+      { id: 'Hamur İşi', label: 'Hamur İşleri', emoji: '🥐' }
+    ];
+
+    // App State
+    let recipes = [];
+    let activeTab = 'tarifler'; // tarifler | kategoriler | kesfet | favoriler | ayarlar
+    let activeCategory = 'Hepsi';
+    let searchQuery = '';
+    let activeDetailId = null;
+
+    // Load recipes safely from localStorage
+    function loadRecipes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            recipes = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('localStorage okuma hatası:', err);
+      }
+      recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+      saveRecipes();
+    }
+
+    function saveRecipes() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+      } catch (err) {
+        console.warn('localStorage yazma hatası:', err);
+      }
+      const statsEl = document.getElementById('drawerStats');
+      if (statsEl) statsEl.textContent = `Toplam ${recipes.length} tarif kayıtlı`;
+    }
+
+    function getCategoryBadgeClasses(cat) {
+      if (cat === 'Meze & Salata') return 'bg-sage/70 text-[#d8f3dc] border border-sage';
+      if (cat === 'Tatlı') return 'bg-[#4a2b3d] text-[#f5cde0] border border-[#6e415b]';
+      if (cat === 'Çorba') return 'bg-[#4d3c23] text-[#f9e1b8] border border-[#6e5633]';
+      if (cat === 'Hamur İşi') return 'bg-[#4a3525] text-[#f5d6be] border border-[#6b4d36]';
+      return 'bg-accent/20 text-[#f7b29e] border border-accent/35';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2200);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('confirmCancelBtn').onclick = cleanup;
+      document.getElementById('confirmOkBtn').onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    // Render Category Pills
+    function renderCategoryPills() {
+      const container = document.getElementById('categoryPills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat.id;
+        return `
+          <button
+            data-cat="${cat.id}"
+            class="cat-pill shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border transition active:scale-95 ${
+              isActive
+                ? 'bg-accent border-accent text-white shadow-md shadow-accent/20'
+                : 'bg-surface border-border text-gray-200 hover:bg-surfaceHover'
+            }"
+          >
+            ${cat.emoji ? `<span>${cat.emoji}</span>` : ''}
+            <span>${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          render();
+        });
+      });
+    }
+
+    // Filter recipes helper
+    function getFilteredRecipes() {
+      return recipes.filter(r => {
+        if (activeTab === 'favoriler' && !r.favorite) return false;
+        if (activeCategory !== 'Hepsi' && r.category !== activeCategory) return false;
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          const inTitle = r.title.toLowerCase().includes(q);
+          const inCat = r.category.toLowerCase().includes(q);
+          const inIng = (r.ingredients || []).some(i => i.toLowerCase().includes(q));
+          return inTitle || inCat || inIng;
+        }
+        return true;
+      });
+    }
+
+    // Render Featured Hero Card
+    function renderHero(filtered) {
+      const heroContainer = document.getElementById('heroContainer');
+      if (activeTab !== 'tarifler' || searchQuery.trim() || filtered.length === 0) {
+        heroContainer.innerHTML = '';
+        return null;
+      }
+
+      const hero = filtered.find(r => r.featured) || filtered[0];
+      const bgStyle = hero.imageUrl
+        ? `background-image: url('${hero.imageUrl}'); background-size: cover; background-position: center;`
+        : '';
+
+      heroContainer.innerHTML = `
+        <div
+          id="heroCard"
+          data-id="${hero.id}"
+          class="relative h-44 w-full rounded-2xl overflow-hidden border border-border cursor-pointer group bg-gradient-to-br ${hero.gradient || 'from-[#5c2c1d] via-[#3a1f16] to-[#1c221c]'} shadow-lg animate-fade-up"
+          style="${bgStyle}"
+        >
+          ${!hero.imageUrl ? `<div class="absolute inset-0 flex items-center justify-center opacity-25 text-8xl select-none group-hover:scale-105 transition duration-500">${hero.emoji || '🥘'}</div>` : ''}
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
+
+          <!-- Top-right floating bookmark & heart -->
+          <div class="absolute top-3 right-3 flex items-center gap-2 z-10">
+            <button data-action="bookmark" data-id="${hero.id}" aria-label="Kaydet" class="w-8 h-8 rounded-full bg-black/45 backdrop-blur border border-white/15 flex items-center justify-center text-white hover:scale-110 transition">
+              <svg class="w-4 h-4 ${hero.bookmarked ? 'text-gold fill-gold' : 'text-white'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+            </button>
+            <button data-action="favorite" data-id="${hero.id}" aria-label="Favori" class="w-8 h-8 rounded-full bg-black/45 backdrop-blur border border-white/15 flex items-center justify-center text-white hover:scale-110 transition">
+              <svg class="w-4 h-4 ${hero.favorite ? 'text-accent fill-accent' : 'text-white'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Bottom Text -->
+          <div class="absolute bottom-3.5 left-4 right-4 z-10">
+            <h2 class="text-lg font-bold text-white leading-tight drop-shadow">${hero.title}</h2>
+            <div class="flex items-center gap-3 mt-1.5 text-xs">
+              <span class="px-2.5 py-0.5 rounded-full font-medium ${getCategoryBadgeClasses(hero.category)}">${hero.category}</span>
+              ${hero.time ? `<span class="flex items-center gap-1 text-white/90">⏱ ${hero.time} dk</span>` : ''}
+              ${hero.rating ? `<span class="flex items-center gap-1 text-gold font-medium">★ ${hero.rating}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const heroCard = document.getElementById('heroCard');
+      heroCard.addEventListener('click', (e) => {
+        const actionBtn = e.target.closest('button[data-action]');
+        if (actionBtn) {
+          e.stopPropagation();
+          const id = actionBtn.dataset.id;
+          if (actionBtn.dataset.action === 'favorite') toggleFavorite(id);
+          if (actionBtn.dataset.action === 'bookmark') toggleBookmark(id);
+          return;
+        }
+        openDetailModal(hero.id);
+      });
+
+      return hero.id;
+    }
+
+    // Render Main View based on activeTab
+    function render() {
+      const searchSection = document.getElementById('searchSection');
+      const viewContainer = document.getElementById('viewContainer');
+      const heroContainer = document.getElementById('heroContainer');
+      const fabContainer = document.getElementById('fabContainer');
+
+      // Update bottom nav active state
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === activeTab;
+        btn.classList.toggle('text-accent', isCurrent);
+        btn.classList.toggle('text-muted', !isCurrent);
+        const bar = btn.querySelector('.active-bar');
+        if (bar) bar.classList.toggle('hidden', !isCurrent);
+      });
+
+      if (activeTab === 'tarifler' || activeTab === 'favoriler' || activeTab === 'kesfet') {
+        searchSection.classList.remove('hidden');
+        fabContainer.classList.remove('hidden');
+        renderCategoryPills();
+
+        const filtered = getFilteredRecipes();
+        const heroId = renderHero(filtered);
+        const listItems = activeTab === 'tarifler' && heroId
+          ? filtered.filter(r => r.id !== heroId)
+          : filtered;
+
+        if (listItems.length === 0 && !heroId) {
+          viewContainer.innerHTML = `
+            <div class="bg-surface border border-border rounded-2xl p-8 text-center space-y-2">
+              <div class="text-4xl">🍽️</div>
+              <h3 class="text-sm font-semibold text-white">Tarif bulunamadı</h3>
+              <p class="text-xs text-muted">${activeTab === 'favoriler' ? 'Henüz favori tarif eklemediniz.' : 'Arama kriterlerinize uygun tarif yok.'}</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (activeTab === 'kesfet') {
+          const randomTip = recipes[Math.floor(Math.random() * recipes.length)];
+          heroContainer.innerHTML = randomTip ? `
+            <div onclick="openDetailModal('${randomTip.id}')" class="cursor-pointer bg-gradient-to-r from-accent/25 to-sage/25 border border-accent/30 rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-accent font-semibold">Bugün Ne Pişirsem?</p>
+                <h3 class="text-base font-bold text-white mt-0.5">${randomTip.title}</h3>
+                <p class="text-xs text-muted mt-0.5">${randomTip.category} ${randomTip.time ? '• ' + randomTip.time + ' dk' : ''}</p>
+              </div>
+              <div class="text-3xl">${randomTip.emoji || '🍳'}</div>
+            </div>
+          ` : '';
+        }
+
+        viewContainer.innerHTML = listItems.map(r => `
+          <div
+            data-id="${r.id}"
+            class="recipe-card flex items-center gap-3.5 bg-surface hover:bg-surfaceHover border border-border rounded-2xl p-2.5 cursor-pointer transition active:scale-[0.99] animate-fade-up"
+          >
+            <!-- Rounded Square Thumbnail -->
+            <div class="w-16 h-16 shrink-0 rounded-xl overflow-hidden flex items-center justify-center bg-gradient-to-br ${r.gradient || 'from-[#3a2a20] to-[#1c221c]'} border border-white/5">
+              ${r.imageUrl
+                ? `<img src="${r.imageUrl}" alt="${r.title}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.textContent='${r.emoji || '🍽️'}';" />`
+                : `<span class="text-3xl select-none">${r.emoji || '🍽️'}</span>`
+              }
+            </div>
+
+            <!-- Middle Info -->
+            <div class="flex-1 min-w-0">
+              <h3 class="text-sm font-semibold text-white truncate">${r.title}</h3>
+              <div class="flex items-center flex-wrap gap-2 mt-1.5 text-[11px]">
+                <span class="px-2 py-0.5 rounded-full font-medium ${getCategoryBadgeClasses(r.category)}">${r.category}</span>
+                ${r.time ? `<span class="text-muted flex items-center gap-1">⏱ ${r.time} dk</span>` : ''}
+                ${r.rating ? `<span class="text-gold flex items-center gap-0.5 font-medium">★ ${r.rating}</span>` : ''}
+              </div>
+            </div>
+
+            <!-- Right Chevron / Favorite indicator -->
+            <div class="flex items-center gap-1 pr-1 shrink-0 text-muted">
+              ${r.favorite ? `<span class="text-accent text-xs">❤️</span>` : ''}
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+          </div>
+        `).join('');
+
+        viewContainer.querySelectorAll('.recipe-card').forEach(card => {
+          card.addEventListener('click', () => openDetailModal(card.dataset.id));
+        });
+
+      } else if (activeTab === 'kategoriler') {
+        searchSection.classList.add('hidden');
+        heroContainer.innerHTML = '';
+        fabContainer.classList.remove('hidden');
+
+        const counts = CATEGORIES.filter(c => c.id !== 'Hepsi').map(cat => ({
+          ...cat,
+          count: recipes.filter(r => r.category === cat.id).length
+        }));
+
+        viewContainer.innerHTML = `
+          <div class="pt-1">
+            <h2 class="font-serif text-xl font-bold text-white mb-3">Kategoriler</h2>
+            <div class="grid grid-cols-2 gap-3">
+              ${counts.map(c => `
+                <button data-goto-cat="${c.id}" class="cat-grid-btn bg-surface hover:bg-surfaceHover border border-border rounded-2xl p-4 text-left transition active:scale-95">
+                  <div class="text-3xl mb-2">${c.emoji}</div>
+                  <h3 class="text-sm font-semibold text-white">${c.label}</h3>
+                  <p class="text-xs text-muted mt-0.5">${c.count} tarif</p>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        viewContainer.querySelectorAll('.cat-grid-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeCategory = btn.dataset.gotoCat;
+            activeTab = 'tarifler';
+            render();
+          });
+        });
+
+      } else if (activeTab === 'ayarlar') {
+        searchSection.classList.add('hidden');
+        heroContainer.innerHTML = '';
+        fabContainer.classList.add('hidden');
+
+        viewContainer.innerHTML = `
+          <div class="pt-1 space-y-4">
+            <h2 class="font-serif text-xl font-bold text-white">Ayarlar & Yedekleme</h2>
+
+            <div class="bg-surface border border-border rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-semibold text-white">Yedekle (JSON İndir)</h3>
+                  <p class="text-xs text-muted">Tüm tariflerini dosya olarak cihazına kaydet.</p>
+                </div>
+                <button id="exportBtn" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:bg-accentDark transition">İndir</button>
+              </div>
+
+              <div class="border-t border-border pt-3 flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-semibold text-white">Yedek Yükle (JSON)</h3>
+                  <p class="text-xs text-muted">Önceden indirdiğin tarif yedeğini geri yükle.</p>
+                </div>
+                <label class="px-3.5 py-2 rounded-xl bg-surfaceHover border border-border text-white text-xs font-semibold cursor-pointer hover:bg-border transition">
+                  Seç
+                  <input id="importInput" type="file" accept=".json,application/json" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="bg-surface border border-border rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-semibold text-red-300">Varsayılana Sıfırla</h3>
+                <p class="text-xs text-muted">Başlangıçtaki 7 tarifi geri yükler.</p>
+              </div>
+              <button id="resetBtn" class="px-3.5 py-2 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-semibold hover:bg-red-500/25 transition">Sıfırla</button>
+            </div>
+
+            <div class="text-center text-[11px] text-muted pt-4">
+              <p>Tarif Defteri • Çevrimdışı Web Uygulaması</p>
+              <p class="mt-0.5">Toplam ${recipes.length} tarif saklanıyor</p>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('exportBtn').addEventListener('click', exportJSON);
+        document.getElementById('importInput').addEventListener('change', importJSON);
+        document.getElementById('resetBtn').addEventListener('click', () => {
+          showConfirm(
+            'Varsayılana Sıfırla',
+            'Tüm özel değişiklikleriniz silinecek ve başlangıç tarifleri geri yüklenecek. Emin misiniz?',
+            () => {
+              recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+              saveRecipes();
+              showToast('Tarifler sıfırlandı');
+              render();
+            }
+          );
+        });
+      }
+    }
+
+    // Toggle favorite / bookmark
+    function toggleFavorite(id) {
+      const r = recipes.find(x => x.id === id);
+      if (!r) return;
+      r.favorite = !r.favorite;
+      saveRecipes();
+      showToast(r.favorite ? 'Favorilere eklendi' : 'Favorilerden çıkarıldı');
+      render();
+      if (activeDetailId === id) openDetailModal(id);
+    }
+
+    function toggleBookmark(id) {
+      const r = recipes.find(x => x.id === id);
+      if (!r) return;
+      r.bookmarked = !r.bookmarked;
+      saveRecipes();
+      showToast(r.bookmarked ? 'Kaydedildi' : 'Kayıt kaldırıldı');
+      render();
+    }
+
+    // Detail Modal
+    function openDetailModal(id) {
+      const r = recipes.find(x => x.id === id);
+      if (!r) return;
+      activeDetailId = id;
+
+      const headerEl = document.getElementById('detailHeaderImage');
+      headerEl.className = `relative h-48 w-full flex items-end p-5 bg-gradient-to-br ${r.gradient || 'from-[#5c2c1d] via-[#3a1f16] to-[#1c221c]'}`;
+      headerEl.style.backgroundImage = r.imageUrl ? `url('${r.imageUrl}')` : '';
+      headerEl.style.backgroundSize = 'cover';
+      headerEl.style.backgroundPosition = 'center';
+
+      const badge = document.getElementById('detailBadge');
+      badge.textContent = r.category;
+      badge.className = `inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium mb-1.5 ${getCategoryBadgeClasses(r.category)}`;
+
+      document.getElementById('detailTitle').textContent = r.title;
+      document.getElementById('detailTime').textContent = r.time ? `⏱ ${r.time} dk` : '';
+      document.getElementById('detailRating').textContent = r.rating ? `★ ${r.rating}` : '';
+
+      const favBtn = document.getElementById('detailFavBtn');
+      favBtn.innerHTML = r.favorite ? '❤️' : '🤍';
+      favBtn.onclick = () => toggleFavorite(r.id);
+
+      document.getElementById('detailIngredients').innerHTML =
+        (r.ingredients && r.ingredients.length > 0)
+          ? r.ingredients.map(i => `<li>${i}</li>`).join('')
+          : '<li class="text-muted list-none">Malzeme listesi eklenmemiş.</li>';
+
+      document.getElementById('detailInstructions').innerHTML =
+        (r.instructions && r.instructions.length > 0)
+          ? r.instructions.map((step, idx) => `<p><span class="text-accent font-semibold mr-1.5">${idx + 1}.</span>${step}</p>`).join('')
+          : '<p class="text-muted">Hazırlanış bilgisi eklenmemiş.</p>';
+
+      document.getElementById('detailEditBtn').onclick = () => {
+        closeDetailModal();
+        openFormModal(r);
+      };
+
+      document.getElementById('detailDeleteBtn').onclick = () => {
+        showConfirm('Tarifi Sil', `"${r.title}" tarifini silmek istediğinize emin misiniz?`, () => {
+          recipes = recipes.filter(x => x.id !== r.id);
+          saveRecipes();
+          closeDetailModal();
+          showToast('Tarif silindi');
+          render();
+        });
+      };
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeDetailId = null;
+    }
+
+    // Add / Edit Form Modal
+    function openFormModal(recipe = null) {
+      document.getElementById('formModalTitle').textContent = recipe ? 'Tarifi Düzenle' : 'Yeni Tarif Ekle';
+      document.getElementById('editRecipeId').value = recipe ? recipe.id : '';
+      document.getElementById('inputTitle').value = recipe ? recipe.title : '';
+      document.getElementById('inputCategory').value = recipe ? recipe.category : 'Yemek';
+      document.getElementById('inputTime').value = recipe && recipe.time ? recipe.time : '';
+      document.getElementById('inputRating').value = recipe && recipe.rating ? recipe.rating : '';
+      document.getElementById('inputEmoji').value = recipe && recipe.emoji ? recipe.emoji : '';
+      document.getElementById('inputImage').value = recipe && recipe.imageUrl ? recipe.imageUrl : '';
+      document.getElementById('inputIngredients').value = recipe ? (recipe.ingredients || []).join('\n') : '';
+      document.getElementById('inputInstructions').value = recipe ? (recipe.instructions || []).join('\n') : '';
+
+      const modal = document.getElementById('formModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFormModal() {
+      const modal = document.getElementById('formModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Export & Import JSON
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(recipes, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'tarif-defteri-yedek.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Yedek indirildi');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data)) {
+            recipes = data;
+            saveRecipes();
+            showToast(`${recipes.length} tarif yüklendi`);
+            activeTab = 'tarifler';
+            render();
+          } else {
+            showToast('Geçersiz JSON formatı');
+          }
+        } catch {
+          showToast('Dosya okunamadı');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Drawer controls
+    function openDrawer() {
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('drawer').classList.remove('-translate-x-full');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.getElementById('drawer').classList.add('-translate-x-full');
+    }
+
+    // Event Listeners
+    document.getElementById('menuBtn').addEventListener('click', openDrawer);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+    document.querySelectorAll('[data-drawer-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.drawerTab;
+        closeDrawer();
+        render();
+      });
+    });
+
+    document.getElementById('drawerAddBtn').addEventListener('click', () => {
+      closeDrawer();
+      openFormModal();
+    });
+
+    document.getElementById('fabAddBtn').addEventListener('click', () => openFormModal());
+    document.getElementById('headerAddBtn').addEventListener('click', () => openFormModal());
+    document.getElementById('closeFormBtn').addEventListener('click', closeFormModal);
+    document.getElementById('closeDetailBtn').addEventListener('click', closeDetailModal);
+
+    // Search input live filter
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      if (searchQuery) {
+        searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        render();
+      } else {
+        activeTab = 'kategoriler';
+        render();
+      }
+    });
+
+    // Bottom Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    // Form submit (Create or Update)
+    document.getElementById('recipeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editRecipeId').value;
+      const title = document.getElementById('inputTitle').value.trim();
+      const category = document.getElementById('inputCategory').value;
+      const timeVal = document.getElementById('inputTime').value;
+      const ratingVal = document.getElementById('inputRating').value;
+      const emoji = document.getElementById('inputEmoji').value.trim() || (category === 'Tatlı' ? '🍰' : category === 'Meze & Salata' ? '🥗' : category === 'Çorba' ? '🥣' : category === 'Hamur İşi' ? '🥐' : '🍲');
+      const imageUrl = document.getElementById('inputImage').value.trim();
+      const ingredients = document.getElementById('inputIngredients').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const instructions = document.getElementById('inputInstructions').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+      if (id) {
+        const idx = recipes.findIndex(r => r.id === id);
+        if (idx !== -1) {
+          recipes[idx] = {
+            ...recipes[idx],
+            title,
+            category,
+            time: timeVal ? Number(timeVal) : null,
+            rating: ratingVal ? Number(ratingVal) : null,
+            emoji,
+            imageUrl,
+            ingredients,
+            instructions
+          };
+          showToast('Tarif güncellendi');
+        }
+      } else {
+        recipes.unshift({
+          id: Date.now().toString(),
+          title,
+          category,
+          time: timeVal ? Number(timeVal) : null,
+          rating: ratingVal ? Number(ratingVal) : null,
+          emoji,
+          imageUrl,
+          gradient: 'from-[#4a3228] via-[#2b1f1a] to-[#1c221c]',
+          favorite: false,
+          bookmarked: false,
+          featured: false,
+          ingredients,
+          instructions
+        });
+        showToast('Yeni tarif eklendi');
+      }
+
+      saveRecipes();
+      closeFormModal();
+      render();
+    });
+
+    // Init
+    loadRecipes();
+    render();
+  </script>
 </body>
 </html>
