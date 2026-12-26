@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tarif Defteri</title>
+<meta name="claude:search" content="Video tariflerinin linkini ve açıklamasını kaydedip arayarak bulmaya yarayan Türkçe tarif defteri. Sade, telefona uygun.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f7f2;--kart:#fff;--yazi:#1d2b22;--vurgu:#9e2f22;--cizgi:#c5d3c6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131c16;--kart:#1c2921;--yazi:#e8f0e9;--vurgu:#ff8b75;--cizgi:#3a4d3f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#131c16;--kart:#1c2921;--yazi:#e8f0e9;--vurgu:#ff8b75;--cizgi:#3a4d3f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--yazi);font:17px/1.55 system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:16px}
+h1{font:700 2rem Georgia,serif;color:var(--vurgu);margin:4px 0 12px}
+input,textarea,select,button{font:inherit;color:inherit;width:100%;padding:11px;margin:4px 0;border:1px solid var(--cizgi);border-radius:8px;background:var(--kart)}
+button{background:var(--vurgu);border-color:var(--vurgu);color:var(--bg);font-weight:600}
+details{border-bottom:1px solid var(--cizgi);padding:10px 0}
+summary{font-weight:600;cursor:pointer}
+p{white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:var(--vurgu)}
+img{display:block;max-width:100%;margin:8px 0;border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Tarif Defteri</h1>
+<details id="ekle"><summary>Yeni tarif ekle</summary>
+<input id="ad" placeholder="Tarifin adı" aria-label="Tarifin adı">
+<select id="tur" aria-label="Kategori"><option>Yemek</option><option>Meze ve salata</option><option>Çorba</option><option>Hamur işi</option><option>Tatlı</option><option>İçecek</option></select>
+<input id="link" type="url" placeholder="Video linki" aria-label="Video linki">
+<textarea id="metin" rows="7" placeholder="Açıklamayı buraya yapıştır" aria-label="Tarif metni"></textarea>
+<label>Ekran görüntüsü (isteğe bağlı)<input id="foto" type="file" accept="image/*"></label>
+<button id="kaydet">Tarifi kaydet</button>
+<div id="uyari" role="status"></div>
+</details>
+<input id="ara" type="search" placeholder="Ara: bulgur, tatlı…" aria-label="Tariflerde ara">
+<div id="liste"></div>
+</main>
+<script>
+const $=i=>document.getElementById(i),K='tarifler';
+let t=[{ad:'Yoğurmadan çiğ köfte',tur:'Meze ve salata',link:'https://www.facebook.com/reel/2179222242947522',metin:'1,5 su bardağı köftelik bulguru sıcak suyla ıslatın.\n1 doğranmış soğan, 2 diş sarımsak, 1 domates, 1 yemek kaşığı salça, tuz, karabiber, pul biber, kimyon ve isot ekleyip robottan geçirin.\n1 fincan kadar zeytinyağı ve damak zevkinize göre nar ekşisi ekleyip tekrar karıştırın.'}];
+try{const s=localStorage.getItem(K);if(s)t=JSON.parse(s)}catch(e){}
+const yaz=()=>{try{localStorage.setItem(K,JSON.stringify(t));return true}catch(e){return false}};
+const kucuk=s=>s.toLocaleLowerCase('tr');
+function el(n,m){const e=document.createElement(n);if(m)e.textContent=m;return e}
+function ciz(){
+const q=kucuk($('ara').value.trim()),L=$('liste');L.textContent='';
+t.forEach((r,i)=>{
+if(!kucuk(r.ad+' '+r.tur+' '+r.metin).includes(q))return;
+const d=el('details');d.append(el('summary',r.ad+' ('+r.tur+')'));
+if(r.foto){const g=el('img');g.src=r.foto;g.alt=r.ad;d.append(g)}
+d.append(el('p',r.metin));
+if(/^https?:\/\//i.test(r.link)){const a=el('a','Videoyu aç');a.href=r.link;a.target='_blank';a.rel='noopener';d.append(a)}
+const b=el('button','Tarifi sil');let emin=false;
+b.onclick=()=>{if(!emin){emin=true;b.textContent='Silmek için tekrar dokun';return}t.splice(i,1);yaz();ciz()};
+d.append(b);L.append(d)});
+if(!L.childElementCount)L.append(el('p',q?'Bu aramaya uyan tarif yok.':'Henüz tarif yok. Yukarıdan ilk tarifi ekle.'))}
+async function kucult(f){
+const g=new Image();g.src=URL.createObjectURL(f);await g.decode();
+const o=Math.min(1,700/Math.max(g.width,g.height)),c=document.createElement('canvas');
+c.width=g.width*o;c.height=g.height*o;c.getContext('2d').drawImage(g,0,0,c.width,c.height);
+URL.revokeObjectURL(g.src);return c.toDataURL('image/jpeg',.7)}
+$('kaydet').onclick=async()=>{
+const ad=$('ad').value.trim();
+if(!ad){$('uyari').textContent='Önce tarifin adını yaz.';return}
+let foto='';const f=$('foto').files[0];
+if(f){try{foto=await kucult(f)}catch(e){$('uyari').textContent='Bu resim açılamadı. Başka bir görüntü seç.';return}}
+t.unshift({ad,foto,tur:$('tur').value,link:$('link').value.trim(),metin:$('metin').value.trim()});
+$('uyari').textContent=yaz()?'Tarif kaydedildi.':'Bu tarayıcı kaydedemedi; sayfayı kapatınca silinir.';
+['ad','link','metin','foto'].forEach(i=>$(i).value='');ciz()};
+$('ara').oninput=ciz;ciz();
+</script>
+</body>
+</html>
