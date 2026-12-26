@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tarif Defteri</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#9e2f22">
 <meta name="claude:search" content="Video tariflerinin linkini ve açıklamasını kaydedip arayarak bulmaya yarayan Türkçe tarif defteri. Sade, telefona uygun.">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f7f2;--kart:#fff;--yazi:#1d2b22;--vurgu:#9e2f22;--cizgi:#c5d3c6;color-scheme:light}
@@ -70,6 +73,8 @@ t.unshift({ad,foto,tur:$('tur').value,link:$('link').value.trim(),metin:$('metin
 $('uyari').textContent=yaz()?'Tarif kaydedildi.':'Bu tarayıcı kaydedemedi; sayfayı kapatınca silinir.';
 ['ad','link','metin','foto'].forEach(i=>$(i).value='');ciz()};
 $('ara').oninput=ciz;ciz();
+const p=new URLSearchParams(location.search),s=['url','text','title'].map(k=>p.get(k)).filter(Boolean).join('\n');
+if(s){const m=s.match(/https?:\/\/\S+/);$('ekle').open=true;$('link').value=m?m[0]:'';$('metin').value=(m?s.split(m[0]).join(''):s).trim();history.replaceState(null,'',location.pathname)}
 </script>
 </body>
 </html>
