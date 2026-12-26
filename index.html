@@ -23,25 +23,34 @@ summary{font-weight:600;cursor:pointer}
 p{white-space:pre-wrap;overflow-wrap:anywhere}
 a{color:var(--vurgu)}
 img{display:block;max-width:100%;margin:8px 0;border-radius:8px}
+nav{position:fixed;top:0;bottom:0;left:0;width:240px;padding:calc(16px + env(safe-area-inset-top,0px)) 12px;background:var(--kart);border-right:1px solid var(--cizgi);transform:translateX(-100%);transition:transform .2s;z-index:2}
+nav.acik{transform:none}
+#ac{width:auto}
+section[hidden]{display:none}
+h3{margin:12px 0 0}
+.oneri{width:auto;margin:4px 6px 4px 0;background:var(--kart);color:var(--yazi);border-color:var(--cizgi)}
 </style>
 </head>
 <body>
+<nav id="menu"><button data-s="liste-s">Tariflerim ve arama</button><button data-s="ekle">Yeni tarif ekle</button><button data-s="ayar">Ayarlar</button></nav>
 <main>
+<button id="ac" aria-label="Menüyü aç veya kapat">☰ Menü</button>
 <h1>Tarif Defteri</h1>
-<details id="ekle"><summary>Yeni tarif ekle</summary>
-<input id="ad" placeholder="Tarifin adı" aria-label="Tarifin adı">
-<select id="tur" aria-label="Kategori"><option>Yemek</option><option>Meze ve salata</option><option>Çorba</option><option>Hamur işi</option><option>Tatlı</option><option>İçecek</option></select>
+<section id="liste-s"><input id="ara" type="search" placeholder="Ara: bulgur, tatlı…" aria-label="Tariflerde ara" autocomplete="off"><div id="oneriler"></div><div id="liste"></div></section>
+<section id="ekle" hidden>
+<button id="yapistir">Yapıştır ve doldur</button>
 <input id="link" type="url" placeholder="Video linki" aria-label="Video linki">
-<textarea id="metin" rows="7" placeholder="Açıklamayı buraya yapıştır" aria-label="Tarif metni"></textarea>
+<textarea id="metin" rows="4" placeholder="Kopyaladığın açıklama" aria-label="Kopyalanan açıklama"></textarea>
 <label>Ekran görüntüsü (isteğe bağlı)<input id="foto" type="file" accept="image/*"></label>
 <div id="uyari" role="status"></div>
 <button id="yz">Yapay zekâ ile doldur</button>
+<input id="ad" placeholder="Yemeğin adı" aria-label="Yemeğin adı">
+<select id="tur" aria-label="Kategori"><option>Yemek</option><option>Meze ve salata</option><option>Çorba</option><option>Hamur işi</option><option>Tatlı</option><option>İçecek</option></select>
+<textarea id="malzeme" rows="6" placeholder="Malzemeler" aria-label="Malzemeler"></textarea>
+<textarea id="yapilis" rows="6" placeholder="Yapılışı" aria-label="Yapılışı"></textarea>
 <button id="kaydet">Tarifi kaydet</button>
-
-</details>
-<details><summary>Ayarlar</summary><input id="anahtar" type="password" placeholder="Gemini API anahtarı" aria-label="Gemini API anahtarı"><input id="model" aria-label="Model adı"></details>
-<input id="ara" type="search" placeholder="Ara: bulgur, tatlı…" aria-label="Tariflerde ara">
-<div id="liste"></div>
+</section>
+<section id="ayar" hidden><input id="anahtar" type="password" placeholder="Gemini API anahtarı" aria-label="Gemini API anahtarı"><input id="model" aria-label="Model adı"></section>
 </main>
 <script>
 const $=i=>document.getElementById(i),K='tarifler';
@@ -53,11 +62,12 @@ function el(n,m){const e=document.createElement(n);if(m)e.textContent=m;return e
 function ciz(){
 const q=kucuk($('ara').value.trim()),L=$('liste');L.textContent='';
 t.forEach((r,i)=>{
-if(!kucuk(r.ad+' '+r.tur+' '+r.metin).includes(q))return;
+if(!kucuk([r.ad,r.tur,r.malzeme,r.yapilis,r.metin].join(' ')).includes(q))return;
 const d=el('details');d.append(el('summary',r.ad+' ('+r.tur+')'));
 const y=(r.link||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/))([\w-]{11})/);
 if(r.foto||y){const g=el('img');g.src=r.foto||'https://i.ytimg.com/vi/'+y[1]+'/hqdefault.jpg';g.alt=r.ad;d.append(g)}
-d.append(el('p',r.metin));
+for(const [bas,ic] of [['Malzemeler',r.malzeme],['Yapılışı',r.yapilis]])if(ic)d.append(el('h3',bas),el('p',ic));
+if(r.metin)d.append(el('p',r.metin));
 if(/^https?:\/\//i.test(r.link)){const a=el('a','Videoyu aç');a.href=r.link;a.target='_blank';a.rel='noopener';d.append(a)}
 const b=el('button','Tarifi sil');let emin=false;
 b.onclick=()=>{if(!emin){emin=true;b.textContent='Silmek için tekrar dokun';return}t.splice(i,1);yaz();ciz()};
@@ -73,12 +83,30 @@ const ad=$('ad').value.trim();
 if(!ad){$('uyari').textContent='Önce tarifin adını yaz.';return}
 let foto='';const f=$('foto').files[0];
 if(f){try{foto=await kucult(f)}catch(e){$('uyari').textContent='Bu resim açılamadı. Başka bir görüntü seç.';return}}
-t.unshift({ad,foto,tur:$('tur').value,link:$('link').value.trim(),metin:$('metin').value.trim()});
+const malzeme=$('malzeme').value.trim(),yapilis=$('yapilis').value.trim();
+t.unshift({ad,foto,tur:$('tur').value,link:$('link').value.trim(),malzeme,yapilis,metin:malzeme||yapilis?'':$('metin').value.trim()});
 $('uyari').textContent=yaz()?'Tarif kaydedildi.':'Bu tarayıcı kaydedemedi; sayfayı kapatınca silinir.';
-['ad','link','metin','foto'].forEach(i=>$(i).value='');ciz()};
-$('ara').oninput=ciz;ciz();
+['ad','link','metin','foto','malzeme','yapilis'].forEach(i=>$(i).value='');ciz();
+if(yaz()){$('uyari').textContent='';goster('liste-s')}};
+function oner(){
+const q=kucuk($('ara').value.trim()),O=$('oneriler');O.textContent='';
+if(q.length<2)return;
+const s=new Set();
+t.forEach(r=>{if(kucuk(r.ad).includes(q))s.add(r.ad);
+[r.malzeme,r.metin,r.ad].join(' ').split(/[^\p{L}]+/u).forEach(w=>{if(w.length>2&&kucuk(w).startsWith(q))s.add(kucuk(w))})});
+[...s].filter(x=>kucuk(x)!==q).slice(0,6).forEach(x=>{const b=el('button',x);b.className='oneri';b.onclick=()=>{$('ara').value=x;oner();ciz()};O.append(b)})}
+function goster(id){['liste-s','ekle','ayar'].forEach(i=>$(i).hidden=i!==id);$('menu').classList.remove('acik')}
+$('ac').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('acik')};
+document.addEventListener('click',e=>{if(!$('menu').contains(e.target))$('menu').classList.remove('acik')});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>goster(b.dataset.s));
+$('yapistir').onclick=async()=>{
+let s='';try{s=(await navigator.clipboard.readText()).trim()}catch(e){}
+if(!s){$('uyari').textContent='Panodan okunamadı. Metni kutuya elle yapıştır.';return}
+if(/^https?:\/\/\S+$/.test(s)){$('link').value=s}else{$('metin').value=s}
+$('yz').click()};
+$('ara').oninput=()=>{oner();ciz()};ciz();
 const p=new URLSearchParams(location.search),s=['url','text','title'].map(k=>p.get(k)).filter(Boolean).join('\n');
-if(s){const m=s.match(/https?:\/\/\S+/);$('ekle').open=true;$('link').value=m?m[0]:'';$('metin').value=(m?s.split(m[0]).join(''):s).trim();history.replaceState(null,'',location.pathname)}
+if(s){const m=s.match(/https?:\/\/\S+/);goster('ekle');$('link').value=m?m[0]:'';$('metin').value=(m?s.split(m[0]).join(''):s).trim();history.replaceState(null,'',location.pathname)}
 
 const oku=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 $('anahtar').value=oku('anahtar');$('model').value=oku('model')||'gemini-3.8-flash';
@@ -87,11 +115,11 @@ $('yz').onclick=async()=>{
 let sayac;
 const u=$('uyari'),key=$('anahtar').value.trim(),metin=$('metin').value.trim(),f=$('foto').files[0];
 const yt=$('link').value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/))([\w-]{11})/);
-if(!key){u.textContent='Önce Ayarlar bölümüne API anahtarını gir.';return}
+if(!key){u.textContent='Önce menüdeki Ayarlar bölümüne API anahtarını gir.';return}
 if(!yt&&!metin&&!f){u.textContent='Açıklama, ekran görüntüsü veya YouTube linki ekle.';return}
 $('yz').disabled=true;u.textContent='Yapay zekâ çalışıyor, bekle…';
 try{
-const input=[{type:'text',text:'Verilen kaynaklardan yemek tarifini Türkçe çıkar. Yalnızca kaynakta olanı yaz, miktar veya adım uydurma. Eksik bölümü "belirtilmemiş" diye yaz. JSON döndür: {"ad":"","tur":"Yemek, Meze ve salata, Çorba, Hamur işi, Tatlı veya İçecek","metin":"Malzemeler ve Yapılışı, düz metin"}\n\nAçıklama:\n'+metin}];
+const input=[{type:'text',text:'Verilen kaynaklardan yemek tarifini Türkçe çıkar. Yalnızca kaynakta olanı yaz, miktar veya adım uydurma. Eksik bölümü "belirtilmemiş" diye yaz. JSON döndür: {"ad":"","tur":"Yemek, Meze ve salata, Çorba, Hamur işi, Tatlı veya İçecek","malzemeler":"her satırda bir malzeme","yapilis":"numaralı adımlar"}\n\nAçıklama:\n'+metin}];
 if(f)input.push({type:'image',mime_type:'image/jpeg',data:(await kucult(f)).split(',')[1]});
 if(yt)input.push({type:'video',uri:'https://www.youtube.com/watch?v='+yt[1]});
 const ilk=$('model').value.trim()||'gemini-3.8-flash';
@@ -113,7 +141,7 @@ const cevap=(JSON.parse(ham).steps||[]).filter(x=>x.type==='model_output').flatM
 const r=JSON.parse(cevap.slice(cevap.indexOf('{'),cevap.lastIndexOf('}')+1));
 if(!$('ad').value.trim())$('ad').value=r.ad;
 $('tur').value=r.tur;if(!$('tur').value)$('tur').value='Yemek';
-$('metin').value=r.metin;u.textContent=(kullanilan===ilk?'':'Uyarı: '+ilk+' yanıt veremedi, '+kullanilan+' kullanıldı. ')+'Kontrol et, sonra "Tarifi kaydet"e dokun.';
+const duz=x=>Array.isArray(x)?x.join('\n'):x||'';$('malzeme').value=duz(r.malzemeler);$('yapilis').value=duz(r.yapilis);u.textContent=(kullanilan===ilk?'':'Uyarı: '+ilk+' yanıt veremedi, '+kullanilan+' kullanıldı. ')+'Kontrol et, sonra "Tarifi kaydet"e dokun.';
 }catch(e){u.textContent=e.name==='AbortError'?'Olmadı: 90 saniyede cevap gelmedi.':'Olmadı: '+e.message}
 clearInterval(sayac);
 $('yz').disabled=false};
