@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tarif Defteri</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="simge-192.png">
 <meta name="theme-color" content="#9e2f22">
 <meta name="claude:search" content="Video tariflerinin linkini ve açıklamasını kaydedip arayarak bulmaya yarayan Türkçe tarif defteri. Sade, telefona uygun.">
 <style>
@@ -29,6 +29,12 @@ nav.acik{transform:none}
 section[hidden]{display:none}
 h3{margin:12px 0 0}
 .oneri{width:auto;margin:4px 6px 4px 0;background:var(--kart);color:var(--yazi);border-color:var(--cizgi)}
+:root[data-renk=yesil]{--vurgu:#1f6b45}
+:root[data-renk=yesil][data-koyu]{--vurgu:#7fd6a5}
+:root[data-renk=mavi]{--vurgu:#1d5a99}
+:root[data-renk=mavi][data-koyu]{--vurgu:#8cc4ff}
+:root[data-renk=mor]{--vurgu:#6b3d99}
+:root[data-renk=mor][data-koyu]{--vurgu:#cba6ff}
 </style>
 </head>
 <body>
@@ -50,7 +56,11 @@ h3{margin:12px 0 0}
 <textarea id="yapilis" rows="6" placeholder="Yapılışı" aria-label="Yapılışı"></textarea>
 <button id="kaydet">Tarifi kaydet</button>
 </section>
-<section id="ayar" hidden><input id="anahtar" type="password" placeholder="Gemini API anahtarı" aria-label="Gemini API anahtarı"><input id="model" aria-label="Model adı"></section>
+<section id="ayar" hidden><input id="anahtar" type="password" placeholder="Gemini API anahtarı" aria-label="Gemini API anahtarı"><input id="model" aria-label="Model adı">
+<h3>Görünüm</h3>
+<label>Tema<select id="tema"><option value="">Telefonla aynı</option><option value="light">Açık</option><option value="dark">Koyu</option></select></label>
+<label>Renk<select id="renk"><option value="">Kırmızı</option><option value="yesil">Yeşil</option><option value="mavi">Mavi</option><option value="mor">Mor</option></select></label>
+<label>Yazı boyutu<select id="boyut"><option value="17px">Normal</option><option value="20px">Büyük</option><option value="23px">Çok büyük</option></select></label></section>
 </main>
 <script>
 const $=i=>document.getElementById(i),K='tarifler';
@@ -105,6 +115,15 @@ if(!s){$('uyari').textContent='Panodan okunamadı. Metni kutuya elle yapıştır
 if(/^https?:\/\/\S+$/.test(s)){$('link').value=s}else{$('metin').value=s}
 $('yz').click()};
 $('ara').oninput=()=>{oner();ciz()};ciz();
+const karanlik=matchMedia('(prefers-color-scheme: dark)');
+function gorunum(){
+const r=document.documentElement,m=$('tema').value;
+if(m)r.dataset.theme=m;else delete r.dataset.theme;
+r.dataset.renk=$('renk').value;
+r.toggleAttribute('data-koyu',m?m==='dark':karanlik.matches);
+document.body.style.fontSize=$('boyut').value}
+['tema','renk','boyut'].forEach(i=>{const v=oku(i);if(v)$(i).value=v;$(i).onchange=()=>{try{localStorage.setItem(i,$(i).value)}catch(e){}gorunum()}});
+karanlik.onchange=gorunum;gorunum();
 const p=new URLSearchParams(location.search),s=['url','text','title'].map(k=>p.get(k)).filter(Boolean).join('\n');
 if(s){const m=s.match(/https?:\/\/\S+/);goster('ekle');$('link').value=m?m[0]:'';$('metin').value=(m?s.split(m[0]).join(''):s).trim();history.replaceState(null,'',location.pathname)}
 
