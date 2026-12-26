@@ -1266,5 +1266,28 @@ const p=new URLSearchParams(location.search),s=['url','text','title'].map(k=>p.g
 if(s){const m=s.match(/https?:\/\/\S+/);openFormModal();$('link').value=m?m[0]:'';$('kaynak').value=(m?s.split(m[0]).join(''):s).trim();history.replaceState(null,'',location.pathname)}
 })();
 </script>
+<script>
+(()=>{
+const kutu=document.createElement('div');
+const liste=document.getElementById('detailIngredients').parentElement;
+liste.before(kutu);
+const adres=l=>{
+let m=l.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/))([\w-]{11})/);
+if(m)return['https://www.youtube.com/embed/'+m[1],/shorts/.test(l)];
+m=l.match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/);
+if(m)return['https://www.instagram.com/'+(m[1]==='reels'?'reel':m[1])+'/'+m[2]+'/embed',true];
+if(/^https:\/\/([\w-]+\.)?(facebook\.com|fb\.watch)\//.test(l))return['https://www.facebook.com/plugins/video.php?show_text=false&href='+encodeURIComponent(l),/reel|share\/r/.test(l)];
+return null};
+const once=openDetailModal;
+openDetailModal=id=>{once(id);kutu.textContent='';
+const v=adres(recipes.find(x=>x.id===id)?.link||'');if(!v)return;
+const f=document.createElement('iframe');f.src=v[0];f.title='Tarif videosu';f.allow='encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;
+f.style.cssText='display:block;margin:0 auto;border:0;border-radius:12px;width:100%;'+(v[1]?'max-width:300px;height:530px':'aspect-ratio:16/9');
+const n=document.createElement('p');n.className='text-xs text-muted text-center mt-2';n.textContent='Video burada açılmazsa “Videoyu aç” düğmesine dokun.';
+kutu.append(f,n)};
+const pencere=document.getElementById('detailModal');
+new MutationObserver(()=>{if(pencere.classList.contains('hidden'))kutu.textContent=''}).observe(pencere,{attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body>
 </html>
