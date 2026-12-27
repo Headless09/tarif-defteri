@@ -1424,17 +1424,18 @@ const once=openDetailModal;
 openDetailModal=id=>{once(id);const r=recipes.find(x=>x.id===id);kutu.textContent='';A.hidden=B.hidden=false;if(!r)return;
 const sira=document.createElement('div'),durum=document.createElement('p'),metin=document.createElement('div');
 sira.className='flex flex-wrap gap-2 my-2';durum.className='text-xs text-accent';metin.className='text-sm space-y-2';
-const kaynak=JSON.stringify([r.title,r.ingredients,r.instructions]);let istenen='';
+const kaynak=JSON.stringify([r.title,r.ingredients,r.instructions,2]);let istenen='';
 const goster=c=>{metin.textContent='';A.hidden=B.hidden=!!c;if(!c)return;
-const ekle=(t,m)=>{const p=document.createElement(t);p.textContent=m;if(t!=='p')p.className='font-semibold';metin.append(p)};
-ekle('h3',c.ad);c.malzemeler.forEach(x=>ekle('p','• '+x));c.yapilis.forEach((x,i)=>ekle('p',(i+1)+'. '+x))};
+const ekle=(t,m)=>{const p=document.createElement(t);p.textContent=m;if(t==='h3')p.className='font-semibold';if(t==='h4')p.className='text-xs font-bold uppercase tracking-wider text-accent pt-2';metin.append(p)};
+const B_={tr:['Malzemeler','Hazırlanışı'],ru:['Ингредиенты','Приготовление'],az:['Ərzaqlar','Hazırlanması']}[istenen];metin.lang=istenen;
+ekle('h3',c.ad);ekle('h4',B_[0]);c.malzemeler.forEach(x=>ekle('p','• '+x));ekle('h4',B_[1]);c.yapilis.forEach((x,i)=>ekle('p',(i+1)+'. '+x))};
 for(const [d,ad] of Object.entries(DIL)){const b=document.createElement('button');b.type='button';b.textContent=ad;b.className='px-3 py-1.5 rounded-full border border-accent text-accent text-xs';
 b.onclick=async()=>{istenen=d;durum.textContent='';
 if(!d){goster();return}
 if(r.ceviri?.[d]?.kaynak===kaynak){goster(r.ceviri[d]);return}
 const key=oku('anahtar');if(!key){durum.textContent='Önce Ayarlar’a Gemini anahtarını gir.';return}
 durum.textContent='Çevriliyor…';
-const input=[{type:'text',text:'Bu tarifi '+AD[d]+' diline çevir. Miktarları değiştirme, bir şey ekleme. Zaten o dildeyse aynen ver. JSON döndür: {"ad":"","malzemeler":[],"yapilis":[]}\n'+kaynak}];
+const input=[{type:'text',text:'Bu tarifi '+AD[d]+' diline çevir. Miktarları değiştirme, bir şey ekleme. Metin birden fazla dili karışık içerebilir: her kelimeyi ve ölçü kısaltmasını hedef dile çevir, başka dilde hiçbir kelime bırakma. JSON döndür: {"ad":"","malzemeler":[],"yapilis":[]}\n'+kaynak}];
 let hata='';
 for(const m of new Set([oku('model')||'gemini-3.8-flash','gemini-3.8-flash','gemini-3.5-flash-lite'])){
 const dur=new AbortController(),z=setTimeout(()=>dur.abort(),60000);
