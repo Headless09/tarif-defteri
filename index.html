@@ -1412,5 +1412,44 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)esitle()})
 render();esitle();
 })();
 </script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i);
+const oku=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const A=$('detailIngredients').parentElement,B=$('detailInstructions').parentElement;
+const kutu=document.createElement('div');A.before(kutu);
+const DIL={'':'Asıl',tr:'Türkçe',ru:'Русский',az:'Azərbaycanca'};
+const AD={tr:'Türkçe',ru:'Rusça',az:'Azerbaycanca'};
+const once=openDetailModal;
+openDetailModal=id=>{once(id);const r=recipes.find(x=>x.id===id);kutu.textContent='';A.hidden=B.hidden=false;if(!r)return;
+const sira=document.createElement('div'),durum=document.createElement('p'),metin=document.createElement('div');
+sira.className='flex flex-wrap gap-2 my-2';durum.className='text-xs text-accent';metin.className='text-sm space-y-2';
+const kaynak=JSON.stringify([r.title,r.ingredients,r.instructions]);let istenen='';
+const goster=c=>{metin.textContent='';A.hidden=B.hidden=!!c;if(!c)return;
+const ekle=(t,m)=>{const p=document.createElement(t);p.textContent=m;if(t!=='p')p.className='font-semibold';metin.append(p)};
+ekle('h3',c.ad);c.malzemeler.forEach(x=>ekle('p','• '+x));c.yapilis.forEach((x,i)=>ekle('p',(i+1)+'. '+x))};
+for(const [d,ad] of Object.entries(DIL)){const b=document.createElement('button');b.type='button';b.textContent=ad;b.className='px-3 py-1.5 rounded-full border border-accent text-accent text-xs';
+b.onclick=async()=>{istenen=d;durum.textContent='';
+if(!d){goster();return}
+if(r.ceviri?.[d]?.kaynak===kaynak){goster(r.ceviri[d]);return}
+const key=oku('anahtar');if(!key){durum.textContent='Önce Ayarlar’a Gemini anahtarını gir.';return}
+durum.textContent='Çevriliyor…';
+const input=[{type:'text',text:'Bu tarifi '+AD[d]+' diline çevir. Miktarları değiştirme, bir şey ekleme. Zaten o dildeyse aynen ver. JSON döndür: {"ad":"","malzemeler":[],"yapilis":[]}\n'+kaynak}];
+let hata='';
+for(const m of new Set([oku('model')||'gemini-3.8-flash','gemini-3.8-flash','gemini-3.5-flash-lite'])){
+const dur=new AbortController(),z=setTimeout(()=>dur.abort(),60000);
+try{const c=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',signal:dur.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({model:m,input})});
+if(!c.ok){hata=c.status;continue}
+const s=((await c.json()).steps||[]).filter(x=>x.type==='model_output').flatMap(x=>x.content||[]).map(x=>x.text||'').join('');
+const j=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1));
+if(!Array.isArray(j.malzemeler)||!Array.isArray(j.yapilis))throw Error('eksik cevap');
+r.ceviri={...r.ceviri,[d]:{...j,kaynak}};saveRecipes();hata='';
+if(istenen===d){durum.textContent='';goster(j)}break}
+catch(e){hata=e.message}finally{clearTimeout(z)}}
+if(hata&&istenen===d)durum.textContent='Çevrilemedi ('+hata+'). Biraz sonra tekrar dene.'};
+sira.append(b)}
+kutu.append(sira,durum,metin)};
+})();
+</script>
 </body>
 </html>
