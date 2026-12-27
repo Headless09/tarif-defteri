@@ -1203,6 +1203,7 @@ $('recipeForm').insertAdjacentHTML('afterbegin',`<button type="button" id="yapis
 <input id="link" type="url" placeholder="Video linki" class="${stil}">
 <textarea id="kaynak" rows="3" placeholder="Kopyaladığın açıklama" class="${stil}"></textarea>
 <label class="block text-xs text-muted">Ekran görüntüsü<input id="foto" type="file" accept="image/*" class="${stil}"></label>
+<label class="block text-xs text-muted">İndirdiğin video (en çok 15 MB)<input id="video_d" type="file" accept="video/*" class="${stil}"></label>
 <p id="durum" role="status" class="text-xs text-accent"></p>
 <button type="button" id="yz" class="w-full py-2.5 rounded-xl border border-accent text-accent text-sm">Yapay zekâ ile doldur</button>`);
 $('foto').onchange=async()=>{const f=$('foto').files[0];if(!f)return;
@@ -1214,9 +1215,12 @@ catch(e){$('durum').textContent='Bu resim açılamadı.'}};
 $('yz').onclick=async()=>{
 const u=$('durum'),key=oku('anahtar'),metin=$('kaynak').value.trim(),yt=ytId($('link').value),img=$('inputImage').value;
 if(!key){u.textContent='Önce Ayarlar bölümüne API anahtarını gir.';return}
-if(!metin&&!yt&&!img.startsWith('data:')){u.textContent='Açıklama, resim veya YouTube linki ekle.';return}
+const vf=$('video_d').files[0];
+if(vf&&vf.size>15e6){u.textContent='Video 15 MB üstünde. Daha kısa veya düşük kaliteli bir video seç.';return}
+if(!vf&&!metin&&!yt&&!img.startsWith('data:')){u.textContent='Açıklama, resim veya YouTube linki ekle.';return}
 const input=[{type:'text',text:'Kaynaklardan yemek tarifini Türkçe çıkar. Miktar veya adım uydurma. JSON döndür: {"ad":"","tur":"Yemek, Tatlı, Meze & Salata, Çorba, Hamur İşi veya İçecek","malzemeler":[],"yapilis":[],"sure":dakika sayısı veya null}\n\nAçıklama:\n'+metin}];
 if(img.startsWith('data:'))input.push({type:'image',mime_type:'image/jpeg',data:img.split(',')[1]});
+if(vf)input.push({type:'video',mime_type:vf.type||'video/mp4',data:await new Promise(o=>{const f=new FileReader();f.onload=()=>o(f.result.split(',')[1]);f.readAsDataURL(vf)})});
 if(yt)input.push({type:'video',uri:'https://www.youtube.com/watch?v='+yt});
 const ilk=oku('model')||'gemini-3.8-flash';let hata;$('yz').disabled=true;
 for(const m of new Set([ilk,'gemini-3.8-flash','gemini-3.5-flash-lite'])){
@@ -1243,7 +1247,7 @@ $(/^https?:\/\/\S+$/.test(s)?'link':'kaynak').value=s;$('yz').click()};
 
 // Form açılışı, kaydetme ve detay
 const formAc=openFormModal;
-openFormModal=(r=null)=>{formAc(r);$('link').value=r?.link||'';$('kaynak').value='';$('foto').value='';$('durum').textContent=''};
+openFormModal=(r=null)=>{formAc(r);$('link').value=r?.link||'';$('kaynak').value='';$('foto').value='';$('video_d').value='';$('durum').textContent=''};
 $('recipeForm').addEventListener('submit',()=>{
 const id=$('editRecipeId').value,r=id?recipes.find(x=>x.id===id):recipes[0];if(!r)return;
 r.link=$('link').value.trim();const y=ytId(r.link);
@@ -1350,6 +1354,61 @@ if(d==='kanban'){V.classList.add('pano');
 for(const c of new Set(L.map(r=>r.category))){const s=document.createElement('div');s.className='sutun';const h=document.createElement('b');h.textContent=c;s.append(h,...L.filter(r=>r.category===c).map(kart));V.append(s)}}
 else{if(d!=='split')V.classList.add('izgara');V.append(...L.map(kart))}};
 render();
+})();
+</script>
+<style>
+html[data-t=split] .bg-surfaceHover,html[data-t=sage] .bg-surfaceHover,html[data-t=edit] .bg-surfaceHover{background-color:var(--l)!important}
+html[data-t=split] .text-red-300,html[data-t=sage] .text-red-300,html[data-t=edit] .text-red-300{color:#b91c1c!important}
+@media(min-width:700px){
+ [data-t=split]:is([data-tab=tarifler],[data-tab=favoriler]) body::after{content:'Okumak için soldan bir tarif seç';position:fixed;top:0;bottom:0;left:50%;right:0;display:grid;place-items:center;background:var(--s);border-left:1px solid var(--l);color:var(--m);font-size:1.1rem;z-index:20}
+ [data-t=split]:not([data-tab=tarifler],[data-tab=favoriler]) #app{max-width:640px!important;padding-right:0}
+ [data-t=split]:not([data-tab=tarifler],[data-tab=favoriler]) nav{left:50%!important;max-width:640px!important}
+}
+</style>
+<script>
+(()=>{const o=render;render=()=>{document.documentElement.dataset.tab=activeTab;o()};render()})();
+</script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i);
+const oku=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const yaz=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const oz=r=>{const {u,...x}=r;return JSON.stringify(x)};
+let iz=new Map(recipes.map(r=>[r.id,oz(r)])),sil=JSON.parse(oku('silinen')||'{}'),zaman,mesgul=false;
+const kaydet=saveRecipes,sakla=()=>{kaydet();iz=new Map(recipes.map(r=>[r.id,oz(r)]));yaz('silinen',JSON.stringify(sil))};
+saveRecipes=()=>{const n=Date.now(),var_=new Set();
+for(const r of recipes){var_.add(r.id);if(iz.get(r.id)!==oz(r)){r.u=n;delete sil[r.id]}}
+for(const id of iz.keys())if(!var_.has(id))sil[id]=n;
+sakla();clearTimeout(zaman);zaman=setTimeout(esitle,3000)};
+const b64=s=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result.split(',')[1]);f.readAsDataURL(new Blob([s]))});
+let durum='';const bildir=m=>{durum=m;if($('esdurum'))$('esdurum').textContent=m};
+async function esitle(){
+const depo=oku('depo'),tok=oku('gtoken');if(!depo||!tok||mesgul)return;mesgul=true;bildir('Eşitleniyor…');
+try{
+const url='https://api.github.com/repos/'+depo+'/contents/tarifler.json';
+const al=a=>fetch(url,{cache:'no-store',headers:{Authorization:'Bearer '+tok,Accept:a}});
+const bilgi=await al('application/vnd.github.object+json');let sha;
+if(bilgi.ok){sha=(await bilgi.json()).sha;
+const ham=await al('application/vnd.github.raw+json');if(!ham.ok)throw Error(ham.status);
+const uzak=await ham.json();
+for(const [id,z] of Object.entries(uzak.silinen||{}))sil[id]=Math.max(z,sil[id]||0);
+const m=new Map(recipes.map(r=>[r.id,r]));
+for(const r of uzak.tarifler){const y=m.get(r.id);if(!y||(r.u||0)>(y.u||0))m.set(r.id,r)}
+recipes=[...m.values()].filter(r=>!(sil[r.id]>=(r.u||0)));sakla();render()}
+else if(bilgi.status!==404)throw Error(bilgi.status);
+const c=await fetch(url,{method:'PUT',headers:{Authorization:'Bearer '+tok},body:JSON.stringify({message:'eşitleme',sha,content:await b64(JSON.stringify({tarifler:recipes,silinen:sil}))})});
+if(!c.ok)throw Error(c.status);
+bildir('Eşitlendi: '+new Date().toLocaleTimeString('tr'))
+}catch(e){bildir('Eşitlenemedi ('+e.message+'). Depo adını ve anahtarı kontrol et.')}
+mesgul=false}
+const o=render;
+render=()=>{o();if(activeTab!=='ayarlar')return;
+const s='w-full bg-surface border border-border rounded-xl px-3.5 py-2.5 text-sm text-white';
+$('viewContainer').insertAdjacentHTML('beforeend',`<div class="bg-surface border border-border rounded-2xl p-4 mt-4 space-y-3"><h3 class="text-sm font-semibold">Cihazlar arası eşitleme</h3><input id="depo" placeholder="Headless09/tarif-veri" class="${s}"><input id="gtoken" type="password" placeholder="GitHub anahtarı" class="${s}"><button id="esbtn" class="w-full py-2.5 rounded-xl bg-accent text-white text-sm">Şimdi eşitle</button><p id="esdurum" class="text-xs text-muted"></p></div>`);
+for(const k of ['depo','gtoken']){$(k).value=oku(k);$(k).oninput=()=>yaz(k,$(k).value.trim())}
+$('esbtn').onclick=esitle;bildir(durum)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)esitle()});
+render();esitle();
 })();
 </script>
 </body>
