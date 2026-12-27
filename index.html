@@ -1462,5 +1462,16 @@ sira.append(b)}
 kutu.append(sira,durum,metin)};
 })();
 </script>
+<script>
+document.getElementById('video_d').addEventListener('change',e=>{
+const f=e.target.files[0],resim=document.getElementById('inputImage');if(!f||resim.value)return;
+const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=URL.createObjectURL(f);
+v.onloadeddata=()=>{v.currentTime=Math.min(2,v.duration/2||0)};
+v.onseeked=()=>{const o=Math.min(1,700/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+c.width=v.videoWidth*o;c.height=v.videoHeight*o;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+if(!resim.value&&c.width){resim.value=c.toDataURL('image/jpeg',.7);document.getElementById('durum').textContent='Videodan kapak resmi alındı.'}
+URL.revokeObjectURL(v.src)};
+});
+</script>
 </body>
 </html>
