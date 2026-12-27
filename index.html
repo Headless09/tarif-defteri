@@ -1218,7 +1218,7 @@ if(!key){u.textContent='Önce Ayarlar bölümüne API anahtarını gir.';return}
 const vf=$('video_d').files[0];
 if(vf&&vf.size>15e6){u.textContent='Video 15 MB üstünde. Daha kısa veya düşük kaliteli bir video seç.';return}
 if(!vf&&!metin&&!yt&&!img.startsWith('data:')){u.textContent='Açıklama, resim veya YouTube linki ekle.';return}
-const input=[{type:'text',text:'Kaynaklardan yemek tarifini Türkçe çıkar. Miktar veya adım uydurma. JSON döndür: {"ad":"","tur":"Yemek, Tatlı, Meze & Salata, Çorba, Hamur İşi veya İçecek","malzemeler":[],"yapilis":[],"sure":dakika sayısı veya null}\n\nAçıklama:\n'+metin}];
+const input=[{type:'text',text:'Kaynaklardan yemek tarifini Türkçe çıkar. Miktar veya adım uydurma. Özetleme: kaynaktaki her hazırlama adımını, kıvam tarifini ve püf noktasını eksiksiz yapilis listesine yaz. JSON döndür: {"ad":"","tur":"Yemek, Tatlı, Meze & Salata, Çorba, Hamur İşi veya İçecek","malzemeler":[],"yapilis":[],"sure":dakika sayısı veya null}\n\nAçıklama:\n'+metin}];
 if(img.startsWith('data:'))input.push({type:'image',mime_type:'image/jpeg',data:img.split(',')[1]});
 if(vf)input.push({type:'video',mime_type:vf.type||'video/mp4',data:await new Promise(o=>{const f=new FileReader();f.onload=()=>o(f.result.split(',')[1]);f.readAsDataURL(vf)})});
 if(yt)input.push({type:'video',uri:'https://www.youtube.com/watch?v='+yt});
