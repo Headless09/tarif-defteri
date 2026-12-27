@@ -70,6 +70,7 @@
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
   </style>
+<style>#headerAddBtn{visibility:hidden}</style>
 </head>
 <body class="min-h-screen bg-bg text-white flex justify-center">
 
@@ -1287,6 +1288,68 @@ const n=document.createElement('p');n.className='text-xs text-muted text-center 
 kutu.append(f,n)};
 const pencere=document.getElementById('detailModal');
 new MutationObserver(()=>{if(pencere.classList.contains('hidden'))kutu.textContent=''}).observe(pencere,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Newsreader:wght@600;700&display=swap" rel="stylesheet">
+<style>
+html[data-t=split]{--b:#F7F4EE;--s:#FFFDF9;--l:#E2D9CB;--x:#261F1A;--m:#6E6359;--a:#C65D3B;--f:Inter;--h:Newsreader}
+html[data-t=kanban]{--b:#141716;--s:#242B28;--l:#313B37;--x:#F3EFEA;--m:#9CA6A0;--a:#D96B43;--f:Inter;--h:'Playfair Display'}
+html[data-t=sage]{--b:#F2F5F2;--s:#ffffffcc;--l:#D5E3DB;--x:#1E2A24;--m:#5C6F65;--a:#4F7762;--f:'Plus Jakarta Sans';--h:'Plus Jakarta Sans'}
+html[data-t=edit]{--b:#FAF6F0;--s:#fff;--l:#EAE0D5;--x:#2C221E;--m:#7A6B63;--a:#C85A32;--f:Inter;--h:'Playfair Display'}
+html[data-t],html[data-t] body,html[data-t] #app,html[data-t] .bg-bg,html[data-t] [class*="bg-bg/"],html[data-t] [class*="bg-[#1"]{background-color:var(--b)!important;color:var(--x);font-family:var(--f),sans-serif}
+html[data-t] .bg-surface,html[data-t] [class*="bg-surface/"],html[data-t] #drawer,html[data-t] #detailModal>div,html[data-t] #formModal>div{background-color:var(--s)!important}
+html[data-t] #detailModal>div,html[data-t] #formModal>div,html[data-t] #drawer{background:linear-gradient(var(--s),var(--s)),var(--b)!important}
+html[data-t] .border-border{border-color:var(--l)!important}
+html[data-t] .text-muted{color:var(--m)!important}
+html[data-t] .text-accent{color:var(--a)!important}
+html[data-t] .bg-accent{background-color:var(--a)!important;color:#fff}
+html[data-t] :is(.text-white,.text-gray-200,input,textarea,select):not(.bg-accent,.bg-accent *,#heroCard *,#detailHeaderImage *){color:var(--x)!important}
+html[data-t] :is(h1,h2,.kart b){font-family:var(--h),serif}
+.kart{display:block;width:100%;text-align:left;background:var(--s);border:1px solid var(--l);border-radius:14px;overflow:hidden;color:var(--x)}
+.kart .r{display:grid;place-items:center;font-size:2.2rem;background:var(--l) center/cover}
+.kart b{display:block;padding:6px 10px 0}.kart small{display:block;padding:0 10px 8px;color:var(--a)}
+[data-t=split] .kart{display:flex;align-items:center}[data-t=split] .kart .r{width:72px;height:72px;flex:none}
+[data-t=edit] .kart .r{height:190px}
+#viewContainer.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#viewContainer.izgara>*{margin:0}[data-t=sage] .kart .r{height:110px}
+#viewContainer.pano{display:flex;gap:12px;overflow-x:auto;align-items:flex-start}
+.sutun{flex:0 0 220px;background:var(--l);border-radius:14px;padding:8px}.sutun .kart{margin-top:8px}.sutun .r{height:100px}
+@media(min-width:700px){
+ [data-t=kanban] #app{max-width:100%!important}
+ [data-t=split] #app{max-width:100%!important;padding-right:50%}
+ [data-t=split] nav{left:25%!important;max-width:50%!important}
+ [data-t=split] #fabContainer{right:calc(50% + 1rem)!important}
+ [data-t=split] #detailModal{left:50%;padding:0;background:var(--b)}
+ [data-t=split] #detailModal>div{max-height:100vh;height:100%;max-width:100%;border-radius:0}
+ [data-t=edit] #app,[data-t=sage] #app{max-width:720px!important}
+}
+</style>
+<script>
+(()=>{
+const sec=()=>{try{return localStorage.getItem('tasarim')||''}catch(e){return ''}};
+const uygula=()=>sec()?document.documentElement.dataset.t=sec():delete document.documentElement.dataset.t;
+function kart(r){
+const k=document.createElement('button');k.type='button';k.className='kart';
+const g=document.createElement('span');g.className='r';
+if(r.imageUrl)g.style.backgroundImage='url("'+r.imageUrl.replace(/["\\]/g,'')+'")';else g.textContent=r.emoji||'🍲';
+const y=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small');
+b.textContent=r.title;s.textContent=r.category+(r.time?' · '+r.time+' dk':'')+(r.favorite?' ♥':'');
+y.append(b,s);k.append(g,y);k.onclick=()=>openDetailModal(r.id);return k}
+const onceki=render;
+render=()=>{
+const V=document.getElementById('viewContainer');V.classList.remove('izgara','pano');onceki();uygula();
+const d=sec();
+if(activeTab==='ayarlar'){
+V.insertAdjacentHTML('afterbegin','<div class="bg-surface border border-border rounded-2xl p-4 mb-4"><h3 class="text-sm font-semibold mb-2">Tasarım</h3><select id="tasarim" class="w-full bg-surface border border-border rounded-xl px-3 py-2.5 text-sm text-white"><option value="">Koyu (şimdiki)</option><option value="split">Okuma Masası</option><option value="kanban">Tezgah Panosu</option><option value="sage">Adaçayı Yeşili</option><option value="edit">Editoryal Açık</option></select></div>');
+const x=document.getElementById('tasarim');x.value=d;x.onchange=()=>{try{localStorage.setItem('tasarim',x.value)}catch(e){}render()};return}
+if(!d||(activeTab!=='tarifler'&&activeTab!=='favoriler'))return;
+document.getElementById('heroContainer').textContent='';V.textContent='';
+const L=getFilteredRecipes();
+if(!L.length){V.textContent='Tarif bulunamadı.';return}
+if(d==='kanban'){V.classList.add('pano');
+for(const c of new Set(L.map(r=>r.category))){const s=document.createElement('div');s.className='sutun';const h=document.createElement('b');h.textContent=c;s.append(h,...L.filter(r=>r.category===c).map(kart));V.append(s)}}
+else{if(d!=='split')V.classList.add('izgara');V.append(...L.map(kart))}};
+render();
 })();
 </script>
 </body>
