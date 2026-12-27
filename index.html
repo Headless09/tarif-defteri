@@ -1383,7 +1383,8 @@ sakla();clearTimeout(zaman);zaman=setTimeout(esitle,3000)};
 const b64=s=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result.split(',')[1]);f.readAsDataURL(new Blob([s]))});
 let durum='';const bildir=m=>{durum=m;if($('esdurum'))$('esdurum').textContent=m};
 async function esitle(){
-const depo=oku('depo'),tok=oku('gtoken');if(!depo||!tok||mesgul)return;mesgul=true;bildir('Eşitleniyor…');
+const depo=oku('depo'),tok=oku('gtoken');if(!depo||!tok){bildir('Eşitlenmedi: '+(depo?'GitHub anahtarı':'depo adı')+' boş.');return}
+if(mesgul)return;mesgul=true;bildir('Eşitleniyor…');
 try{
 const url='https://api.github.com/repos/'+depo+'/contents/tarifler.json';
 const al=a=>fetch(url,{cache:'no-store',headers:{Authorization:'Bearer '+tok,Accept:a}});
@@ -1405,7 +1406,7 @@ const o=render;
 render=()=>{o();if(activeTab!=='ayarlar')return;
 const s='w-full bg-surface border border-border rounded-xl px-3.5 py-2.5 text-sm text-white';
 $('viewContainer').insertAdjacentHTML('beforeend',`<div class="bg-surface border border-border rounded-2xl p-4 mt-4 space-y-3"><h3 class="text-sm font-semibold">Cihazlar arası eşitleme</h3><input id="depo" placeholder="Headless09/tarif-veri" class="${s}"><input id="gtoken" type="password" placeholder="GitHub anahtarı" class="${s}"><button id="esbtn" class="w-full py-2.5 rounded-xl bg-accent text-white text-sm">Şimdi eşitle</button><p id="esdurum" class="text-xs text-muted"></p></div>`);
-for(const k of ['depo','gtoken']){$(k).value=oku(k);$(k).oninput=()=>yaz(k,$(k).value.trim())}
+for(const k of ['depo','gtoken']){$(k).value=oku(k)||(k==='depo'?'Headless09/tarif-veri':'');if(k==='depo'&&!oku(k))yaz(k,$(k).value);$(k).oninput=()=>yaz(k,$(k).value.trim())}
 $('esbtn').onclick=esitle;bildir(durum)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)esitle()});
 render();esitle();
