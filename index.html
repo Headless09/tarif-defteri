@@ -1381,7 +1381,13 @@ for(const r of recipes){var_.add(r.id);if(iz.get(r.id)!==oz(r)){r.u=n;delete sil
 for(const id of iz.keys())if(!var_.has(id))sil[id]=n;
 sakla();clearTimeout(zaman);zaman=setTimeout(esitle,3000)};
 const b64=s=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result.split(',')[1]);f.readAsDataURL(new Blob([s]))});
-let durum='';const bildir=m=>{durum=m;if($('esdurum'))$('esdurum').textContent=m};
+let durum='';
+let baslik=JSON.parse(oku('baslik')||'{"ad":"","u":0}');
+const yazilar=[],w=document.createTreeWalker(document.querySelector('header'),4);
+while(w.nextNode())if(w.currentNode.textContent.trim()==='Tarif Defteri')yazilar.push(w.currentNode);
+const basligiYaz=()=>{const ad=baslik.ad||'Tarif Defteri';yazilar.forEach(n=>n.textContent=ad);document.title=ad};
+basligiYaz();
+const bildir=m=>{durum=m;if($('esdurum'))$('esdurum').textContent=m};
 async function esitle(){
 const depo=oku('depo'),tok=oku('gtoken');if(!depo||!tok){bildir('Eşitlenmedi: '+(depo?'GitHub anahtarı':'depo adı')+' boş.');return}
 if(mesgul)return;mesgul=true;bildir('Eşitleniyor…');
@@ -1393,11 +1399,12 @@ if(bilgi.ok){sha=(await bilgi.json()).sha;
 const ham=await al('application/vnd.github.raw+json');if(!ham.ok)throw Error(ham.status);
 const uzak=await ham.json();
 for(const [id,z] of Object.entries(uzak.silinen||{}))sil[id]=Math.max(z,sil[id]||0);
+if(uzak.baslik&&uzak.baslik.u>baslik.u){baslik=uzak.baslik;yaz('baslik',JSON.stringify(baslik));basligiYaz()}
 const m=new Map(recipes.map(r=>[r.id,r]));
 for(const r of uzak.tarifler){const y=m.get(r.id);if(!y||(r.u||0)>(y.u||0))m.set(r.id,r)}
 recipes=[...m.values()].filter(r=>!(sil[r.id]>=(r.u||0)));sakla();render()}
 else if(bilgi.status!==404)throw Error(bilgi.status);
-const c=await fetch(url,{method:'PUT',headers:{Authorization:'Bearer '+tok},body:JSON.stringify({message:'eşitleme',sha,content:await b64(JSON.stringify({tarifler:recipes,silinen:sil}))})});
+const c=await fetch(url,{method:'PUT',headers:{Authorization:'Bearer '+tok},body:JSON.stringify({message:'eşitleme',sha,content:await b64(JSON.stringify({tarifler:recipes,silinen:sil,baslik}))})});
 if(!c.ok)throw Error(c.status);
 bildir('Eşitlendi: '+new Date().toLocaleTimeString('tr'))
 }catch(e){bildir('Eşitlenemedi ('+e.message+'). Depo adını ve anahtarı kontrol et.')}
@@ -1407,7 +1414,10 @@ render=()=>{o();if(activeTab!=='ayarlar')return;
 const s='w-full bg-surface border border-border rounded-xl px-3.5 py-2.5 text-sm text-white';
 $('viewContainer').insertAdjacentHTML('beforeend',`<div class="bg-surface border border-border rounded-2xl p-4 mt-4 space-y-3"><h3 class="text-sm font-semibold">Cihazlar arası eşitleme</h3><input id="depo" placeholder="Headless09/tarif-veri" class="${s}"><input id="gtoken" type="password" placeholder="GitHub anahtarı" class="${s}"><button id="esbtn" class="w-full py-2.5 rounded-xl bg-accent text-white text-sm">Şimdi eşitle</button><p id="esdurum" class="text-xs text-muted"></p></div>`);
 for(const k of ['depo','gtoken']){$(k).value=oku(k)||(k==='depo'?'Headless09/tarif-veri':'');if(k==='depo'&&!oku(k))yaz(k,$(k).value);$(k).oninput=()=>yaz(k,$(k).value.trim())}
-$('esbtn').onclick=esitle;bildir(durum)};
+$('esbtn').onclick=esitle;
+$('viewContainer').insertAdjacentHTML('afterbegin',`<div class="bg-surface border border-border rounded-2xl p-4 mb-4 space-y-2"><h3 class="text-sm font-semibold">Başlık</h3><input id="baslikad" maxlength="30" placeholder="Tarif Defteri" class="${s}"></div>`);
+$('baslikad').value=baslik.ad;
+$('baslikad').onchange=()=>{baslik={ad:$('baslikad').value.trim(),u:Date.now()};yaz('baslik',JSON.stringify(baslik));basligiYaz();esitle()};bildir(durum)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)esitle()});
 render();esitle();
 })();
