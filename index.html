@@ -239,7 +239,7 @@
 
       <div class="pt-4 border-t border-border text-xs text-muted space-y-1">
         <p id="drawerStats">Toplam 7 tarif kayıtlı</p>
-        <p class="text-[10px]">Verileriniz yalnızca bu cihazda (localStorage) saklanır.</p>
+        <p class="text-[10px]">Veriler bu cihazda saklanır; eşitleme açıksa GitHub depona da kopyalanır.</p>
       </div>
     </aside>
 
@@ -1383,10 +1383,16 @@ sakla();clearTimeout(zaman);zaman=setTimeout(esitle,3000)};
 const b64=s=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result.split(',')[1]);f.readAsDataURL(new Blob([s]))});
 let durum='';
 let baslik=JSON.parse(oku('baslik')||'{"ad":"","u":0}');
-const yazilar=[],w=document.createTreeWalker(document.querySelector('header'),4);
-while(w.nextNode())if(w.currentNode.textContent.trim()==='Tarif Defteri')yazilar.push(w.currentNode);
+const yazilar=[];for(const kok of [document.querySelector('header'),document.getElementById('drawer')]){const w=document.createTreeWalker(kok,4);
+while(w.nextNode())if(w.currentNode.textContent.trim()==='Tarif Defteri')yazilar.push(w.currentNode)}
 const basligiYaz=()=>{const ad=baslik.ad||'Tarif Defteri';yazilar.forEach(n=>n.textContent=ad);document.title=ad};
 basligiYaz();
+const son=document.createElement('p');son.className='text-xs text-muted mt-1';
+const dr=document.getElementById('drawer'),nw=document.createTreeWalker(dr,4);let not_=null;
+while(nw.nextNode())if(nw.currentNode.textContent.includes('Veriler bu cihazda'))not_=nw.currentNode.parentElement;
+not_?not_.after(son):dr.append(son);
+const sonYaz=()=>{const z=+oku('sonesit');son.textContent='Son eşitleme: '+(z?new Date(z).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'henüz yapılmadı')};
+sonYaz();
 const bildir=m=>{durum=m;if($('esdurum'))$('esdurum').textContent=m};
 async function esitle(){
 const depo=oku('depo'),tok=oku('gtoken');if(!depo||!tok){bildir('Eşitlenmedi: '+(depo?'GitHub anahtarı':'depo adı')+' boş.');return}
@@ -1406,7 +1412,7 @@ recipes=[...m.values()].filter(r=>!(sil[r.id]>=(r.u||0)));sakla();render()}
 else if(bilgi.status!==404)throw Error(bilgi.status);
 const c=await fetch(url,{method:'PUT',headers:{Authorization:'Bearer '+tok},body:JSON.stringify({message:'eşitleme',sha,content:await b64(JSON.stringify({tarifler:recipes,silinen:sil,baslik}))})});
 if(!c.ok)throw Error(c.status);
-bildir('Eşitlendi: '+new Date().toLocaleTimeString('tr'))
+yaz('sonesit',Date.now());sonYaz();bildir('Eşitlendi: '+new Date().toLocaleTimeString('tr'))
 }catch(e){bildir('Eşitlenemedi ('+e.message+'). Depo adını ve anahtarı kontrol et.')}
 mesgul=false}
 const o=render;
